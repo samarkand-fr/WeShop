@@ -130,7 +130,7 @@ const ManageProductsClient: React.FC<ManageProductsClientProps> = ({
       toast.error('oooops, something went wrong')
       console.log(err)
     })
-  }, [])
+  }, [router])
   
   const handleDelete = useCallback(async(id: string, images : any[]) => {
     toast("deleting images ...please waite!")
@@ -158,7 +158,7 @@ const ManageProductsClient: React.FC<ManageProductsClientProps> = ({
       toast.error("failed to delete product")
       console.log(err)
     })
-  }, [])
+  }, [router, storage])
   
   return (
     //   CREATE A DATA TABLE from material ui data table
