@@ -43,10 +43,18 @@ const AddProductForm = () => {
     },
   });
 
+  const setCustomValue = useCallback((id: string, value: any) => {
+    setValue(id, value, {
+      shouldValidate: true,
+      shouldDirty: true,
+      shouldTouch: true,
+    });
+  }, [setValue]);
+
   // update images
   useEffect(() => {
     setCustomValue("images", images);
-  }, [images]);
+  }, [images, setCustomValue]);
 
   // check if product created
   useEffect(() => {
@@ -149,13 +157,6 @@ const AddProductForm = () => {
 
   const category = watch("category");
 
-  const setCustomValue = (id: string, value: any) => {
-    setValue(id, value, {
-      shouldValidate: true,
-      shouldDirty: true,
-      shouldTouch: true,
-    });
-  };
 
   const addImageToState = useCallback((value: ImageType) => {
     setImages((prev) => {
