@@ -25,7 +25,7 @@ const CartClient: React.FC<CartClientProps> = ({ currentUser }) => {
           <MdShoppingBag size={36} />
         </div>
         <p className="mt-6 text-2xl font-semibold tracking-tight text-slate-950">Your cart is waiting</p>
-        <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">Looks like you haven't added anything yet. Explore the collection and find something you'll love.</p>
+        <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">Looks like you haven&apos;t added anything yet. Explore the collection and find something you&apos;ll love.</p>
         <Link href="/" className="mt-7 inline-flex min-h-12 items-center justify-center rounded-full bg-slate-950 px-7 text-sm font-semibold text-white transition hover:bg-pink-600">
           <MdArrowBack className="mr-2" /> Start shopping
         </Link>
