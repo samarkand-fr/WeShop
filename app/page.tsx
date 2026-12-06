@@ -13,37 +13,38 @@ interface HomeProps {
 export default async function Home({ searchParams }: HomeProps) {
   const products = await getProducts(searchParams);
 
-  if (products.length === 0) {
-    return (
-      <Container>
-        <NullData title="No products found. Try another search or clear the filters." />
-      </Container>
-    );
-  }
-
   return (
-    <main className="px-4 py-8 sm:px-6 lg:px-8">
+    <main className="px-4 pb-8 pt-6 sm:px-6 sm:pt-8 lg:px-8">
       <Container>
         <HomeBanner />
-        <section aria-label="Product catalogue" className="mt-8">
-          <div className="mb-5 flex items-end justify-between gap-4">
+
+        <section id="catalogue" aria-label="Product catalogue" className="scroll-mt-40 pt-14 sm:pt-16">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                Discover our selection
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-pink-600">
+                Made for everyday
               </p>
-              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
-                Featured products
-              </h1>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+                Explore the collection
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+                Find your next favourite, from useful essentials to the latest technology.
+              </p>
             </div>
-            <span className="text-sm text-slate-500">
+            <span className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 shadow-sm">
               {products.length} {products.length === 1 ? "product" : "products"}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 sm:gap-6">
-            {products.map((product) => (
-              <ProductCard key={product.id} data={product} />
-            ))}
-          </div>
+
+          {products.length === 0 ? (
+            <NullData title="No products found. Try another search or clear the filters." />
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+              {products.map((product) => (
+                <ProductCard key={product.id} data={product} />
+              ))}
+            </div>
+          )}
         </section>
       </Container>
     </main>
