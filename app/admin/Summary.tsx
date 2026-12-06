@@ -31,7 +31,7 @@ const Summary: React.FC<SummaryProps> = ({ orders, products, users }) => {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-600">Store overview</p>
           <Heading title="Dashboard" />
-          <p className="mt-2 text-sm text-slate-500">A clear snapshot of your store's performance.</p>
+          <p className="mt-2 text-sm text-slate-500">A clear snapshot of your store&apos;s performance.</p>
         </div>
         <span className="text-xs text-slate-400">Live data from your store</span>
       </div>
