@@ -1,51 +1,56 @@
-import Container from "../Container"
-import Link from "next/link"
-import FooterList from "./FooterList"
-import {MdFacebook} from "react-icons/md";
-import {AiFillTwitterCircle,AiFillInstagram, AiFillYoutube} from "react-icons/ai"
-
+import Container from "../Container";
+import Link from "next/link";
+import FooterList from "./FooterList";
+import { MdFacebook } from "react-icons/md";
+import { AiFillTwitterCircle, AiFillInstagram, AiFillYoutube } from "react-icons/ai";
 
 const Footer = () => {
   return (
-    <footer className="bg-slate-700 text-slate-200 text-sm mt-16" >
-      <Container >
-        {/* wrap all items list  */}
-        <div className="flex flex-col md:flex-row justify-between pt-16 pb-8">
-           <FooterList>
-              <h3 className="text-base font-bold mb-2">Shop Categories</h3>
-              <Link href="#">Phones</Link>
-              <Link href="#">Laptops</Link>
-              <Link href="#">Watches</Link>
-              <Link href="#">Tv</Link>
-              <Link href="#">Accessories</Link>
-           </FooterList>
-           <FooterList>
-              <h3 className="text-base font-bold mb-2">Customer Service</h3>
-              <Link href="#">Contact Us</Link>
-              <Link href="#">Shopping Policy</Link>
-              <Link href="#">Returns & Exchanges</Link>
-              <Link href="#">Watches</Link>
-              <Link href="#">FAQs</Link>
-           </FooterList>
-           <div className="w-full md:w-1/3 mb-6 md:mb-0">
-            <h3 className="text-base font-bold mb-2">About Us</h3>
-            <p className="mb-2">Our store provide electronics devices that matches the latest technology.We offer a wide collection of phones ,laptops,tvs,watches and accssories</p>
-            <p>&copy; {new Date().getFullYear()} Shopy All Rights Reserved</p>
-           </div>
-           <FooterList>
-           <h3 className="text-base font-bold mb-2">Follow Us</h3>
-                <div className="flex gap-2">
-                <Link href="#"><MdFacebook  size={24}/></Link>
-                <Link href="#"><AiFillTwitterCircle  size={24}/></Link>
-                <Link href="#"><AiFillInstagram size={24}/></Link>
-                <Link href="#"><AiFillYoutube size={24}/></Link>
-                </div>
-           </FooterList>
-        </div>
-      </Container>  
-    </footer>
-  
-)
-}
+    <footer className="mt-20 border-t border-slate-800 bg-slate-950 text-slate-300">
+      <Container>
+        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr_1fr] lg:gap-12">
+          <FooterList>
+            <h3 className="mb-3 text-sm font-semibold text-white">Shop categories</h3>
+            <Link href="#">Phones</Link>
+            <Link href="#">Laptops</Link>
+            <Link href="#">Watches</Link>
+            <Link href="#">TVs</Link>
+            <Link href="#">Accessories</Link>
+          </FooterList>
 
-export default Footer
+          <FooterList>
+            <h3 className="mb-3 text-sm font-semibold text-white">Customer care</h3>
+            <Link href="#">Contact us</Link>
+            <Link href="#">Shipping information</Link>
+            <Link href="#">Returns & exchanges</Link>
+            <Link href="#">FAQs</Link>
+          </FooterList>
+
+          <div>
+            <h3 className="mb-3 text-sm font-semibold text-white">A little about WeShop</h3>
+            <p className="max-w-md text-sm leading-7 text-slate-400">
+              We bring useful technology and everyday essentials together in one simple shopping experience.
+              Explore a considered selection of products, with a checkout designed to stay clear and secure.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="mb-3 text-sm font-semibold text-white">Follow along</h3>
+            <div className="flex items-center gap-3">
+              <Link aria-label="Facebook" href="#" className="rounded-full border border-slate-700 p-2 transition hover:border-pink-400 hover:text-pink-300"><MdFacebook size={19} /></Link>
+              <Link aria-label="Twitter" href="#" className="rounded-full border border-slate-700 p-2 transition hover:border-pink-400 hover:text-pink-300"><AiFillTwitterCircle size={19} /></Link>
+              <Link aria-label="Instagram" href="#" className="rounded-full border border-slate-700 p-2 transition hover:border-pink-400 hover:text-pink-300"><AiFillInstagram size={19} /></Link>
+              <Link aria-label="YouTube" href="#" className="rounded-full border border-slate-700 p-2 transition hover:border-pink-400 hover:text-pink-300"><AiFillYoutube size={19} /></Link>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 border-t border-slate-800 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} WeShop. All rights reserved.</span>
+          <span>Made for simpler everyday shopping.</span>
+        </div>
+      </Container>
+    </footer>
+  );
+};
+
+export default Footer;

@@ -2,61 +2,105 @@ import getCurrentUser from "@/actions/getCurrentUser";
 import prisma from "@/libs/prismadb";
 import { NextResponse } from "next/server";
 
-// Create a New Product (POST Request):
 export async function POST(request: Request) {
-  // Get the current user using the getCurrentUser function
-  const currentUser = await getCurrentUser();
+  try {
+    const currentUser = await getCurrentUser();
 
-  // Check if the user does not exist or is not an admin
-  if (!currentUser || currentUser.role !== "ADMIN") {
-    return NextResponse.error();
-  }
+    if (!currentUser || currentUser.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Access denied" },
+        { status: 403 }
+      );
+    }
 
-  // Parse the request body for product details
-  const body = await request.json();
-  const { name, description, price, brand, category, inStock, images } = body;
-
-  // Create a new product in the database
-  const product = await prisma.product.create({
-    data: {
+    const body = await request.json();
+    const {
       name,
       description,
-      price: parseFloat(price),
+      price,
       brand,
       category,
       inStock,
       images,
-    },
-  });
+    } = body;
 
-  // Return the created product as JSON response
-  return NextResponse.json(product);
+    const parsedPrice = Number(price);
+
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      typeof description !== "string" ||
+      typeof brand !== "string" ||
+      typeof category !== "string" ||
+      !category.trim() ||
+      !Number.isFinite(parsedPrice) ||
+      parsedPrice <= 0 ||
+      typeof inStock !== "boolean" ||
+      !Array.isArray(images) ||
+      images.length === 0
+    ) {
+      return NextResponse.json(
+        { error: "Invalid product data" },
+        { status: 400 }
+      );
+    }
+
+    const product = await prisma.product.create({
+      data: {
+        name: name.trim(),
+        description,
+        price: parsedPrice,
+        brand,
+        category,
+        inStock,
+        images,
+      },
+    });
+
+    return NextResponse.json(product, { status: 201 });
+  } catch (error) {
+    console.error("Product creation error:", error);
+
+    return NextResponse.json(
+      { error: "Unable to create product" },
+      { status: 500 }
+    );
+  }
 }
 
-// Update Product In-Stock Quantity (PUT Request):
 export async function PUT(request: Request) {
-  // Get the current user using the getCurrentUser function
-  const currentUser = await getCurrentUser();
+  try {
+    const currentUser = await getCurrentUser();
 
-  // Check if the user does not exist or is not an admin
-  if (!currentUser || currentUser.role !== "ADMIN") {
-    return NextResponse.error();
+    if (!currentUser || currentUser.role !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Access denied" },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
+    const { id, inStock } = body;
+
+    if (typeof id !== "string" || !id.trim() || typeof inStock !== "boolean") {
+      return NextResponse.json(
+        { error: "Invalid product update data" },
+        { status: 400 }
+      );
+    }
+
+    const product = await prisma.product.update({
+      where: { id },
+      data: { inStock },
+    });
+
+    return NextResponse.json(product);
+  } catch (error) {
+    console.error("Product update error:", error);
+
+    return NextResponse.json(
+      { error: "Unable to update product" },
+      { status: 500 }
+    );
   }
-
-  // Parse the request body for product update details
-  const body = await request.json();
-  const { id, inStock } = body;
-
-  // Update the inStock quantity of the product in the database
-  const product = await prisma.product.update({
-    where: {
-      id: id,
-    },
-    data: {
-      inStock,
-    },
-  });
-
-  // Return the updated product as JSON response
-  return NextResponse.json(product);
 }

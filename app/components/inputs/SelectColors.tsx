@@ -65,7 +65,7 @@ const SelectColors: React.FC<SelectColorsProps> = ({
           onChange={handleCheck}
           className="cursor-pointer"
         />
-        <label htmlFor="item.color" className="font-medium cursor-pointer">
+       <label htmlFor={item.color} className="font-medium cursor-pointer">
           {item.color}
         </label>
       </div>

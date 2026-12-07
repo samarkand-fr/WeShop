@@ -1,126 +1,10 @@
-// "use client";
+"use client";
 
-// import { Order, Product, User } from "@prisma/client";
-// import { useEffect, useState } from "react";
-// import Heading from "../components/Heading";
-// import { formatPrice } from "@/utils/formatPrice";
-// import { formatNumber } from "@/utils/formatNumber";
-
-// interface SummaryProps {
-//   orders: Order[];
-//   products: Product[];
-//   users: User[];
-// }
-// type summaryDataType = {
-//   [key: string]: {
-//     label: string;
-//     digit: number;
-//   };
-// };
-// const Summary: React.FC<SummaryProps> = ({ orders, products, users }) => {
-//   const [summaryData, setSummaryData] = useState<summaryDataType>({
-//     sale: {
-//       label: "Total Sale",
-//       digit: 0,
-//     },
-//     poducts: {
-//       label: "Total Products",
-//       digit: 0,
-//     },
-//     orders: {
-//       label: "Total Orders",
-//       digit: 0,
-//     },
-//     paidOrders: {
-//       label: "Paid Orders",
-//       digit: 0,
-//     },
-//     unPaidOrders: {
-//       label: "Unpaid Orders",
-//       digit: 0,
-//     },
-//     users: {
-//       label: "Total Users",
-//       digit: 0,
-//     },
-//   });
-
-//     useEffect(() => {
-//         console.log("Orders:", orders);
-//         console.log("Products:", products);
-//         console.log("Users:", users);
-//     setSummaryData((prev) => {
-//         let temporaryData = { ...prev };
-        
-//       const totalSale = orders.reduce((acc, item) => {
-//         if (item.status === "complete") {
-//           return acc + item.amount;
-//         } else return acc;
-//       }, 0);
-        
-//       const paidOrders = orders.filter((order) => {
-//         return order.status === "complete";
-//       });
-        
-//       const unpaidOrders = orders.filter((order) => {
-//         return order.status === "pending";
-//       });
-
-//       temporaryData.sale.digit = totalSale;
-//       temporaryData.orders.digit = orders.length;
-//       temporaryData.paidOrders.digit = paidOrders.length;
-//       temporaryData.unPaidOrders.digit = unpaidOrders.length;
-//       //   temporaryData.products.digit = products.length;
-//       temporaryData.users.digit = users.length;
-//       if (temporaryData && temporaryData.products) {
-//         temporaryData.products.digit = products.length;
-//       } else {
-//         console.error("temporaryData or temporaryData.products is undefined");
-//       }
-
-//       return temporaryData;
-//     });
-//   }, [orders, products, users]);
-//   // convert the object to array in order to loop through
-//   const summaryKeys = Object.keys(summaryData);
-
-//   return (
-//     <div className="maw-w-[1150px] m-auto">
-//       <div className="mb-4 mt-8">
-//         <Heading title="Stats" center />
-//       </div>
-//       <div className="grid grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto">
-//         {/* mapping through data which has form of an object ,convert & use summarykeys*/}
-//         {summaryKeys &&
-//           summaryKeys.map((key) => {
-//             return (
-//               <div
-//                 key={key}
-//                 className="rounded-xl border-2 p-4 flex flex-col items-center gap-2 transition"
-//               >
-//                 <div className="text-xl md:text-4xl font-bold">
-//                   {summaryData[key].label === "Total Sale" ? (
-//                     <>{formatPrice(summaryData[key].digit)}</>
-//                   ) : (
-//                     <>{formatNumber(summaryData[key].digit)}</>
-//                   )}
-//                 </div>
-//                 <div>{summaryData[key].label}</div>
-//               </div>
-//             );
-//           })}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Summary;
-"use client"
 import { Order, Product, User } from "@prisma/client";
-import { useEffect, useState } from "react";
 import Heading from "../components/Heading";
 import { formatPrice } from "@/utils/formatPrice";
 import { formatNumber } from "@/utils/formatNumber";
+import { MdInventory2, MdPeopleAlt, MdShoppingBag, MdPayments, MdPendingActions } from "react-icons/md";
 
 interface SummaryProps {
   orders: Order[];
@@ -128,76 +12,44 @@ interface SummaryProps {
   users: User[];
 }
 
-type SummaryDataType = {
-  label: string;
-  digit: number;
-};
-
 const Summary: React.FC<SummaryProps> = ({ orders, products, users }) => {
-  const [summaryData, setSummaryData] = useState<{
-    [key: string]: SummaryDataType;
-  }>({
-    sale: { label: "Total Sale", digit: 0 },
-    products: { label: "Total Products", digit: 0 },
-    orders: { label: "Total Orders", digit: 0 },
-    paidOrders: { label: "Paid Orders", digit: 0 },
-    unPaidOrders: { label: "Unpaid Orders", digit: 0 },
-    users: { label: "Total Users", digit: 0 },
-  });
+  const paidOrders = orders.filter((order) => order.status === "complete");
+  const unpaidOrders = orders.filter((order) => order.status === "pending");
+  const totalRevenue = paidOrders.reduce((total, order) => total + order.amount, 0);
 
-  useEffect(() => {
-    setSummaryData((prev) => {
-      const temporaryData = { ...prev };
-
-      const totalSale = orders.reduce((acc, item) => {
-        if  (item.status === "complete" || item.status === "pending")  {
-          return acc + item.amount;
-        } else {
-          return acc;
-        }
-      }, 0);
-
-      const paidOrders = orders.filter((order) => order.status === "complete");
-      const unpaidOrders = orders.filter((order) => order.status === "pending");
-
-      temporaryData.sale.digit = totalSale;
-      temporaryData.orders.digit = orders.length;
-      temporaryData.paidOrders.digit = paidOrders.length;
-      temporaryData.unPaidOrders.digit = unpaidOrders.length;
-      temporaryData.products.digit = products.length;
-      temporaryData.users.digit = users.length;
-
-      return temporaryData;
-    });
-  }, [orders, products, users]);
-
-  // convert the object to an array to loop through
-  const summaryKeys = Object.keys(summaryData);
+  const metrics = [
+    { label: "Total revenue", value: formatPrice(totalRevenue), icon: MdPayments, tone: "bg-emerald-50 text-emerald-700", detail: "From completed orders" },
+    { label: "Orders", value: formatNumber(orders.length), icon: MdShoppingBag, tone: "bg-blue-50 text-blue-700", detail: "All order statuses" },
+    { label: "Products", value: formatNumber(products.length), icon: MdInventory2, tone: "bg-violet-50 text-violet-700", detail: "In your catalogue" },
+    { label: "Customers", value: formatNumber(users.length), icon: MdPeopleAlt, tone: "bg-pink-50 text-pink-700", detail: "Registered accounts" },
+    { label: "Pending orders", value: formatNumber(unpaidOrders.length), icon: MdPendingActions, tone: "bg-amber-50 text-amber-700", detail: "Awaiting completion" },
+  ];
 
   return (
-    <div className="maw-w-[1150px] m-auto">
-      <div className="mb-4 mt-8">
-        <Heading title="Stats" center />
+    <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-600">Store overview</p>
+          <Heading title="Dashboard" />
+          <p className="mt-2 text-sm text-slate-500">A clear snapshot of your store&apos;s performance.</p>
+        </div>
+        <span className="text-xs text-slate-400">Live data from your store</span>
       </div>
-      <div className="grid grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto">
-        {/* mapping through data which has the form of an object, convert & use summarykeys */}
-        {summaryKeys.map((key) => (
-          <div
-            key={key}
-            className="rounded-xl border-2 p-4 flex flex-col items-center gap-2 transition"
-          >
-            <div className="text-xl md:text-4xl font-bold">
-              {key === "sale" ? (
-                <>{formatPrice(summaryData[key].digit)}</>
-              ) : (
-                <>{formatNumber(summaryData[key].digit)}</>
-              )}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {metrics.map(({ label, value, icon: Icon, tone, detail }) => (
+          <article key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-slate-500">{label}</p>
+                <p className="mt-3 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{value}</p>
+                <p className="mt-2 text-xs text-slate-400">{detail}</p>
+              </div>
+              <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone}`}><Icon size={22} /></span>
             </div>
-            <div>{summaryData[key].label}</div>
-          </div>
+          </article>
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 
