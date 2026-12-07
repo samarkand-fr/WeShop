@@ -1,9 +1,26 @@
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    images: {
-      domains: ['m.media-amazon.com', 'lh3.googleusercontent.com', 'firebasestorage.googleapis.com']
-    },
-  }
-  
-  module.exports = nextConfig;
-  
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
+      {
+        protocol: "https",
+        hostname: "m.media-amazon.com",
+      },
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "firebasestorage.googleapis.com",
+      },
+    ],
+  },
+};
+
+module.exports = nextConfig;

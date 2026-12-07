@@ -1,3 +1,4 @@
+
 import { buffer } from "micro";
 import { NextApiRequest, NextApiResponse } from "next";
 import Stripe from "stripe";
@@ -23,11 +24,14 @@ export default async function handler(
     return res.status(405).send("Method not allowed");
   }
 
-  if (!stripe || !process.env.STRIPE_WEBHOOK_SECRET) {
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+  if (!stripe || !webhookSecret) {
     return res.status(503).send("Stripe webhook is not configured");
   }
 
   const signature = req.headers["stripe-signature"];
+
   if (!signature || Array.isArray(signature)) {
     return res.status(400).send("Missing or invalid Stripe signature");
   }
@@ -36,28 +40,81 @@ export default async function handler(
 
   try {
     const payload = await buffer(req);
+
     event = stripe.webhooks.constructEvent(
       payload,
       signature,
-      process.env.STRIPE_WEBHOOK_SECRET
+      webhookSecret
     );
   } catch (error) {
-    console.error("Stripe webhook signature verification failed:", error);
-    return res.status(400).send("Webhook signature verification failed");
+    console.error("Stripe signature verification failed:", error);
+    return res.status(400).send("Invalid webhook signature");
   }
 
   try {
     switch (event.type) {
       case "payment_intent.succeeded": {
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
-        await prisma.order.updateMany({
+
+        console.log("Stripe payment succeeded:", paymentIntent.id);
+
+        const order = await prisma.order.findUnique({
           where: { paymentIntentId: paymentIntent.id },
-          data: { status: "complete" },
+          select: {
+            id: true,
+            userId: true,
+            amount: true,
+            currency: true,
+            status: true,
+          },
         });
+
+        if (!order) {
+          console.error("No order found for PaymentIntent:", paymentIntent.id);
+          throw new Error("No order found for this payment");
+        }
+
+        if (
+          paymentIntent.status !== "succeeded" ||
+          paymentIntent.amount_received !== order.amount ||
+          paymentIntent.currency !== order.currency.toLowerCase() ||
+          paymentIntent.metadata.userId !== order.userId
+        ) {
+          console.error("Payment verification mismatch:", {
+            paymentIntentId: paymentIntent.id,
+            stripeStatus: paymentIntent.status,
+            stripeAmount: paymentIntent.amount_received,
+            orderAmount: order.amount,
+            stripeCurrency: paymentIntent.currency,
+            orderCurrency: order.currency,
+            metadataUserId: paymentIntent.metadata.userId,
+            orderUserId: order.userId,
+          });
+
+          throw new Error("Payment verification mismatch");
+        }
+
+        const result = await prisma.order.updateMany({
+          where: {
+            paymentIntentId: paymentIntent.id,
+            status: { in: ["pending", "failed"] },
+          },
+          data: {
+            status: "complete",
+          },
+        });
+
+        console.log("Order status updated:", {
+          orderId: order.id,
+          updatedCount: result.count,
+        });
+
         break;
       }
+
       case "payment_intent.payment_failed": {
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
+
         await prisma.order.updateMany({
           where: {
             paymentIntentId: paymentIntent.id,
@@ -65,15 +122,18 @@ export default async function handler(
           },
           data: { status: "failed" },
         });
+
         break;
       }
+
       default:
         console.log("Unhandled Stripe event:", event.type);
     }
 
     return res.status(200).json({ received: true });
   } catch (error) {
-    console.error("Unable to process Stripe webhook:", error);
+    console.error("Stripe webhook processing error:", error);
+
     return res.status(500).send("Webhook processing failed");
   }
 }

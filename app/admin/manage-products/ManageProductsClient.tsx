@@ -1,42 +1,130 @@
 "use client";
 
-import { Product } from ".prisma/client";
+import { Product } from "@prisma/client";
 import { formatPrice } from "@/utils/formatPrice";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
-import { MdCached, MdClass, MdDelete, MdDone, MdRemoveRedEye } from "react-icons/md";
+import {
+  MdCached,
+  MdClass,
+  MdDelete,
+  MdDone,
+  MdRemoveRedEye,
+} from "react-icons/md";
 import Status from "@/app/components/Status";
 import ActionBtn from "@/app/components/ActionBtn";
 import { useCallback } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { deleteObject, getStorage, ref } from "firebase/storage";
-import firebaseApp from "@/libs/firebase";
 import Heading from "@/app/components/Heading";
 
 interface ManageProductsClientProps {
   products: Product[];
 }
+
+interface ProductImage {
+  image?: string;
+}
+
 const ManageProductsClient: React.FC<ManageProductsClientProps> = ({
   products,
 }) => {
-  const router = useRouter()
-  const storage = getStorage(firebaseApp)
+  const router = useRouter();
 
-  let rows: any = [];
-  if (products) {
-    rows = products.map((product) => {
-      return {
-        id: product.id,
-        name: product.name,
-        price: formatPrice(product.price),
-        category: product.category,
-        brand: product.brand,
-        inStock: product.inStock,
-        images: product.images,
-      };
-    });
-  }
+  const rows = products.map((product) => ({
+    id: product.id,
+    name: product.name,
+    price: formatPrice(product.price),
+    category: product.category,
+    brand: product.brand,
+    inStock: product.inStock,
+    images: product.images as ProductImage[],
+  }));
+
+  const handleToggleStock = useCallback(
+    async (id: string, inStock: boolean) => {
+      try {
+        await axios.put("/api/product", {
+          id,
+          inStock: !inStock,
+        });
+
+        toast.success("Product status changed");
+        router.refresh();
+      } catch (error) {
+        console.error("Stock update error:", error);
+        toast.error("Unable to update product status");
+      }
+    },
+    [router]
+  );
+
+
+const handleDelete = useCallback(
+  async (id: string, images: ProductImage[]) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this product and its images?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      toast.loading("Deleting product...", {
+        id: "delete-product",
+      });
+
+      // First, delete the product and its reviews from MongoDB.
+      await axios.delete(`/api/product/${id}`);
+
+      // Then, delete its Cloudinary images.
+      const imageUrls = images
+        .map((item) => item.image)
+        .filter(
+          (image): image is string =>
+            typeof image === "string" &&
+            image.startsWith("https://res.cloudinary.com/")
+        );
+
+      if (imageUrls.length > 0) {
+        const response = await fetch("/api/upload/delete", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ images: imageUrls }),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.error ||
+              "Product deleted, but Cloudinary images could not be deleted."
+          );
+        }
+      }
+
+      toast.success("Product and images deleted successfully", {
+        id: "delete-product",
+      });
+
+      router.refresh();
+    } catch (error) {
+      console.error("Product deletion error:", error);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "An error occurred while deleting the product",
+        { id: "delete-product" }
+      );
+
+      router.refresh();
+    }
+  },
+  [router]
+);
+
   const columns: GridColDef[] = [
     {
       field: "id",
@@ -50,137 +138,100 @@ const ManageProductsClient: React.FC<ManageProductsClientProps> = ({
     },
     {
       field: "price",
-      headerName: "Price(USD)",
-      width: 100,
-      // customize the style of price
-      renderCell: (params) => {
-        return (
-          <div className="font-bold text-slate-800 ">{params.row.price}</div>
-        );
-      },
+      headerName: "Price (USD)",
+      width: 120,
+      renderCell: (params) => (
+        <div className="font-bold text-slate-800">
+          {params.row.price}
+        </div>
+      ),
     },
     {
       field: "category",
       headerName: "Category",
-      width: 100,
+      width: 120,
     },
     {
       field: "brand",
       headerName: "Brand",
-      width: 100,
+      width: 120,
     },
     {
       field: "inStock",
-      headerName: "InStock",
-      width: 120,
-      renderCell: (params) => {
-        return (
-          <div className="font-bold text-slate-800 ">
-            {params.row.inStock === true ? (
-              <Status
-                text="in stock"
-                icon={MdDone}
-                bg="bg-teal-200"
-                color="text-teal-700"
-              />
-            ) : (
-              <Status
-                text="out of stock"
-                icon={MdClass}
-                bg="bg-rose-200"
-                color="text-rose-700"
-              />
-            )}
-          </div>
-        );
-      },
+      headerName: "In Stock",
+      width: 140,
+      renderCell: (params) => (
+        <div className="font-bold text-slate-800">
+          {params.row.inStock ? (
+            <Status
+              text="in stock"
+              icon={MdDone}
+              bg="bg-teal-200"
+              color="text-teal-700"
+            />
+          ) : (
+            <Status
+              text="out of stock"
+              icon={MdClass}
+              bg="bg-rose-200"
+              color="text-rose-700"
+            />
+          )}
+        </div>
+      ),
     },
     {
       field: "actions",
       headerName: "Actions",
       width: 200,
-      renderCell: (params) => {
-        return <div className="flex justify-between gap-4 w-full ">
+      sortable: false,
+      filterable: false,
+      renderCell: (params) => (
+        <div className="flex justify-between gap-4 w-full">
+          <ActionBtn
+            icon={MdCached}
+            onClick={() =>
+              handleToggleStock(params.row.id, params.row.inStock)
+            }
+          />
 
-          <ActionBtn icon={MdCached} onClick={() => {
-            handleToggleStock(params.row.id, params.row.inStock)
-        }}/>
-          <ActionBtn icon={MdDelete} onClick={() => {
-            handleDelete(params.row.id,params.row.images)
-        }}/>
-          <ActionBtn icon={MdRemoveRedEye} onClick={() => {
-            router.push(`/product/${params.row.id}`)
-        }}/>
-        
-        
-        </div>;
-      },
+          <ActionBtn
+            icon={MdDelete}
+            onClick={() =>
+              handleDelete(params.row.id, params.row.images)
+            }
+          />
+
+          <ActionBtn
+            icon={MdRemoveRedEye}
+            onClick={() => router.push(`/product/${params.row.id}`)}
+          />
+        </div>
+      ),
     },
   ];
 
-  const handleToggleStock = useCallback((id:string,inStock : boolean) => {
-    // updating resource in db  
-    axios.put('/api/product', {
-      id,
-      inStock: !inStock
-    }).then((res) => {
-      toast.success('product status changed')
-      router.refresh()
-    }).catch((err) => {
-      toast.error('oooops, something went wrong')
-      console.log(err)
-    })
-  }, [router])
-  
-  const handleDelete = useCallback(async(id: string, images : any[]) => {
-    toast("deleting images ...please waite!")
-    const handleImageDelete = async () =>{
-      try {
-        for (const item of images) {
-          if (item.image) {
-            const imageRef = ref(storage, item.image)
-            await deleteObject(imageRef)
-            console.log("image deleted", item.image)
-            
-          }
-        }
-      } catch (error) {
-        return console.log("error during deleting images ")
-        
-      }
-    }
-    await handleImageDelete()
-
-    axios.delete(`/api/product/${id}`).then((res) => {
-      toast.success('product deleted')
-      router.refresh()
-    }).catch((err)=>{
-      toast.error("failed to delete product")
-      console.log(err)
-    })
-  }, [router, storage])
-  
   return (
-    //   CREATE A DATA TABLE from material ui data table
     <div className="max-w-[1150px] m-auto text-xl">
-      <div className="mt-8 mb-4 ">
-        <Heading title = "Manage Products" center />
+      <div className="mt-8 mb-4">
+        <Heading title="Manage Products" center />
       </div>
-    <div style={{height : 600,width:'100%'}}>
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        initialState={{
-          pagination: {
-            paginationModel: { page: 0, pageSize: 9 },
-          },
-        }}
-        pageSizeOptions={[9, 20]}
-        checkboxSelection
-        disableRowSelectionOnClick
-      />
+
+      <div style={{ height: 600, width: "100%" }}>
+        <DataGrid
+          rows={rows}
+          columns={columns}
+          initialState={{
+            pagination: {
+              paginationModel: { page: 0, pageSize: 9 },
+            },
+          }}
+          pageSizeOptions={[9, 20]}
+          checkboxSelection
+          disableRowSelectionOnClick
+        />
       </div>
-      </div>
+    </div>
   );
 };
 

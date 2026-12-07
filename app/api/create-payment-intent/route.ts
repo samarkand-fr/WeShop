@@ -127,7 +127,11 @@ export async function POST(request: Request) {
       });
       const updatedOrder = await prisma.order.update({
         where: { paymentIntentId },
-        data: { amount: total, products: verifiedItems },
+        data: {
+          amount: total,
+          products: verifiedItems,
+          status: "pending",
+        },
       });
 
       return NextResponse.json({
