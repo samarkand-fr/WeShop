@@ -1,31 +1,28 @@
 import Link from "next/link";
 import Container from "../Container";
-import { Redressed } from "next/font/google";
 import CartCount from "./CartCount";
 import UserMenu from "./UserMenu";
 import getCurrentUser from "@/actions/getCurrentUser";
 import Categories from "./Categories";
 import SearchBar from "./SearchBar";
 
-const redressed = Redressed({ subsets: ["latin"], weight: ["400"] });
-
 const Navbar = async () => {
   const currentUser = await getCurrentUser();
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-slate-200/80 bg-white/95 shadow-[0_8px_30px_-24px_rgba(15,23,42,0.35)] backdrop-blur-xl">
-      <div className="hidden border-b border-slate-100 bg-slate-950 text-center text-[11px] font-medium tracking-wide text-slate-200 sm:block">
-        Thoughtful tech. Better everyday essentials.
+    <header className="sticky top-0 z-30 w-full border-b border-[#E5E7EB] bg-white/95 shadow-soft backdrop-blur-xl">
+      <div className="hidden border-b border-[#E5E7EB] bg-[#2D5A43] py-1.5 text-center text-[11px] font-medium tracking-wide text-[#F8F7F4] sm:block">
+        Accessoires ergonomiques pour un télétravail sain &amp; durable.
       </div>
       <div className="py-3 sm:py-4">
         <Container>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-4">
             <Link
               href="/"
-              aria-label="WeShop home"
-              className={`${redressed.className} text-3xl font-bold tracking-tight text-slate-950 transition hover:text-pink-600 sm:text-4xl`}
+              aria-label="Accueil WeShop"
+              className="text-2xl font-bold tracking-tight text-[#18181B] transition hover:text-[#2D5A43] sm:text-3xl"
             >
-              WeShop<span className="text-pink-500">.</span>
+              WeShop<span className="text-[#2D5A43]">.</span>
             </Link>
             <div className="hidden min-w-0 flex-1 justify-center px-8 md:flex">
               <SearchBar />

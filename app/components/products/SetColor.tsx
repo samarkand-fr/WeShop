@@ -1,45 +1,42 @@
-// Importing necessary dependencies and types.
 "use client";
-import { SetColorProps } from "@/types";
-import { border } from "@mui/system";
 
-// SetColor component represents a section for selecting colors.
+import { SetColorProps } from "@/types";
+
 const SetColor: React.FC<SetColorProps> = ({
   images,
   cartProduct,
   handleColorSelect,
 }) => {
   return (
-    // Container for color selection section.
-    <div className="flex gap-4 items-center">
-      {/* Label for color selection */}
-      <span className="font-semibold">COLOR :</span>
-      {/* Container for displaying different colors available */}
-      <div className="flex gap-1">
-        {/* Mapping through color images for selection */}
+    <div className="flex items-center gap-4">
+      <span className="text-xs font-semibold uppercase tracking-wider text-[#52525B]">
+        Finition :
+      </span>
+      <div className="flex items-center gap-2">
         {images.map((image) => {
+          const isSelected = cartProduct.selectedImg.color === image.color;
           return (
-            <div
+            <button
+              type="button"
               key={image.color}
+              title={image.color}
+              aria-label={`Choisir la finition ${image.color}`}
               onClick={() => handleColorSelect(image)}
-              className={`h-7 w-7 rounded-full
-                     border-teal-300 flex items-center justify-center
-                     ${
-                       cartProduct.selectedImg.color === image.color
-                         ? "border-[1.5px]"
-                         : "border-none"
-                     }
-                     `}
+              className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition cursor-pointer ${
+                isSelected ? "border-[#2D5A43]" : "border-transparent hover:border-[#E5E7EB]"
+              }`}
             >
-              {/* Inner container displaying the color */}
-              <div
+              <span
                 style={{ background: image.colorCode }}
-                className="h-5 w-5 rounded-full border-[1.2] border-slate-300 cursor-pointer"
-              ></div>
-            </div>
+                className="h-5 w-5 rounded-full border border-black/15"
+              />
+            </button>
           );
         })}
       </div>
+      <span className="text-xs text-[#52525B]">
+        {cartProduct.selectedImg.color}
+      </span>
     </div>
   );
 };

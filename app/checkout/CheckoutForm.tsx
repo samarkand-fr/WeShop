@@ -21,7 +21,8 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
   clientSecret,
   handleSetPaymentSuccess,
 }) => {
-  const { cartTotalAmount, handleClearCart, handleSetPaymentIntent } = useCart();
+  const { cartTotalAmount, handleClearCart, handleSetPaymentIntent } =
+    useCart();
   const stripe = useStripe();
   const elements = useElements();
   const [isLoading, setIsLoading] = useState(false);
@@ -45,59 +46,63 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
       });
 
       if (error) {
-        toast.error(error.message ?? "Your payment could not be completed");
+        toast.error(error.message ?? "Votre paiement n'a pas pu être validé");
         return;
       }
 
       if (paymentIntent?.status === "succeeded") {
-        toast.success("Payment completed successfully");
+        toast.success("Paiement effectué avec succès");
         handleClearCart();
         handleSetPaymentIntent(null);
         handleSetPaymentSuccess(true);
       } else if (paymentIntent?.status === "processing") {
-        toast("Your payment is processing. You can check your orders shortly.");
+        toast("Votre paiement est en cours de traitement.");
       } else {
-        toast.error("Payment has not been completed. Please try again.");
+        toast.error("Le paiement n'a pas été finalisé. Veuillez réessayer.");
       }
     } catch (error) {
       console.error("Payment confirmation failed:", error);
-      toast.error("An unexpected error occurred while processing payment");
+      toast.error("Une erreur inattendue est survenue lors du paiement");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} id="payment-form" className="space-y-5">
-      <div className="mb-6">
-        <Heading title="Enter your payment details to complete checkout" />
+    <form onSubmit={handleSubmit} id="payment-form" className="space-y-6">
+      <div className="mb-4">
+        <Heading title="Finaliser votre commande" />
       </div>
 
-      <section>
-        <h2 className="mb-2 mt-4 font-semibold">Shipping address</h2>
+      <section className="rounded-2xl border border-[#E5E7EB] bg-[#F8F7F4] p-4">
+        <h2 className="mb-3 text-sm font-semibold text-[#18181B]">
+          Adresse de livraison
+        </h2>
         <AddressElement
           options={{
             mode: "shipping",
-            allowedCountries: ["US", "FR"],
+            allowedCountries: ["FR", "BE", "CH", "LU", "CA", "US"],
           }}
         />
       </section>
 
-      <section>
-        <h2 className="mb-2 mt-4 font-semibold">Payment information</h2>
+      <section className="rounded-2xl border border-[#E5E7EB] bg-[#F8F7F4] p-4">
+        <h2 className="mb-3 text-sm font-semibold text-[#18181B]">
+          Informations de paiement
+        </h2>
         <PaymentElement id="payment-element" options={{ layout: "tabs" }} />
       </section>
 
-      <div className="py-4 text-center text-2xl font-bold text-slate-800 sm:text-4xl">
-        Total: {formatPrice(cartTotalAmount)}
+      <div className="py-2 text-center text-2xl font-bold text-[#18181B] sm:text-3xl">
+        Total : {formatPrice(cartTotalAmount)}
       </div>
 
       <button
         type="submit"
         disabled={isLoading || !stripe || !elements}
-        className="w-full rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-[#2D5A43] px-5 py-3.5 font-semibold text-white transition hover:bg-[#234735] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isLoading ? "Processing payment..." : "Pay now"}
+        {isLoading ? "Traitement du paiement..." : "Payer maintenant"}
       </button>
     </form>
   );

@@ -1,56 +1,43 @@
-// Importing necessary dependencies.
 "use client";
+
 import { IconType } from "react-icons";
 
-// Interface defining the props for the Button component.
 interface ButtonProps {
-    label: string; // Button label text.
-    disabled?: boolean; // Flag to indicate if the button is disabled.
-    outline?: boolean; // Flag to indicate if the button has an outline style.
-    small?: boolean; // Flag to indicate if the button is small.
-    custom?: string; // Custom styling class for the button.
-    icon?: IconType; // The React icon component to be displayed.
-    onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; // Callback function for button click.
+  label: string;
+  disabled?: boolean;
+  outline?: boolean;
+  small?: boolean;
+  custom?: string;
+  icon?: IconType;
+  onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
-// Button component represents a customizable button with optional icon.
 const Button: React.FC<ButtonProps> = ({
-    label,
-    disabled,
-    outline,
-    small,
-    custom,
-    icon: Icon,
-    onClick
+  label,
+  disabled,
+  outline,
+  small,
+  custom,
+  icon: Icon,
+  onClick,
 }) => {
-    return (
-        // Button container with styling based on properties.
-        <button
-            onClick={onClick}
-            disabled={disabled}
-            className={`disabled:opacity-70
-                       disabled:cursor-not-allowed
-                       rounded-md
-                       hover-opacity-80
-                       transition
-                       w-full
-                       border-slate-700
-                       flex
-                       item-center
-                       justify-center
-                       gap-2
-                       ${outline ? 'bg-white' : 'bg-slate-700'}
-                       ${outline ? 'text-slate-700' : 'text-white'}
-                       ${small ? 'text-sm font-light' : 'text-md font-semibold'}
-                       ${small ? 'px-2 py-1 border-[1px]' : 'py-3 px-4 border-2'}
-                       ${custom ? 'custom' : ''}
-                       `}>
-            {/* Displaying the icon inside the button if provided */}
-            {Icon && <Icon size={24} />}
-            {/* Displaying the label text */}
-            {label}
-        </button>
-    );
-}
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex w-full items-center justify-center gap-2 rounded-xl border transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
+        outline
+          ? "border-[#E5E7EB] bg-white text-[#18181B] hover:border-[#2D5A43] hover:text-[#2D5A43]"
+          : "border-[#2D5A43] bg-[#2D5A43] text-white hover:bg-[#234735]"
+      } ${
+        small ? "px-3 py-1.5 text-sm font-medium" : "px-5 py-3 text-sm font-semibold"
+      } ${custom ?? ""}`}
+    >
+      {Icon && <Icon size={20} />}
+      <span>{label}</span>
+    </button>
+  );
+};
 
 export default Button;

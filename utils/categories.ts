@@ -1,34 +1,40 @@
-import { AiFillPhone, AiOutlineDesktop, AiOutlineLaptop } from "react-icons/ai";
-import { MdOutlineKeyboard, MdStorefront, MdTv, MdWatch } from "react-icons/md";
+import {
+  MdDesktopWindows,
+  MdKeyboard,
+  MdLaptopMac,
+  MdLightbulbOutline,
+  MdMouse,
+  MdPanToolAlt,
+  MdStorefront,
+} from "react-icons/md";
 
 export const categories = [
   {
-    label: "All",
+    label: "Tout",
     icon: MdStorefront,
-    },
-    {
-        label: "Phone",
-        icon: AiFillPhone,
-    },
-    {
-        label: "Laptop",
-        icon: AiOutlineLaptop,
-    },
-    {
-        label: "Desktop",
-        icon: AiOutlineDesktop,
-    },
-    {
-        label: "Watch",
-        icon: MdWatch,
-    },
-    {
-        label: "Tv",
-        icon: MdTv,
-    },
-    {
-        label: "Accessories",
-        icon: MdOutlineKeyboard,
-    }
-    
+  },
+  {
+    label: "Bras d'écran",
+    icon: MdDesktopWindows,
+  },
+  {
+    label: "Rehausseurs laptop",
+    icon: MdLaptopMac,
+  },
+  {
+    label: "Souris verticales",
+    icon: MdMouse,
+  },
+  {
+    label: "Claviers split",
+    icon: MdKeyboard,
+  },
+  {
+    label: "Repose-poignets",
+    icon: MdPanToolAlt,
+  },
+  {
+    label: "Éclairage de bureau",
+    icon: MdLightbulbOutline,
+  },
 ];

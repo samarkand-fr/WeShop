@@ -22,56 +22,64 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
   return (
     <>
       <div className="relative z-30">
-        <div
+        <button
+          type="button"
           onClick={toggleOpen}
-          className="p-2 border-[1px] border-slate-400 flex flex-row items-center gap-1 rounded-full cursor-pointer hover:shadow-md transition text-slate-700"
+          className="flex flex-row items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-sm text-[#18181B] shadow-sm transition hover:border-[#2D5A43]/40 hover:shadow-soft cursor-pointer"
         >
-          <div
-            style={{
-              color:
-                currentUser?.role === "ADMIN"
-                  ? "blue"
-                  : currentUser
-                  ? "green"
-                  : "slate",
-            }}
-          >
-            <Avatar src={currentUser?.image} />
-          </div>
-          <div className="text-sm mt-1 mx-2 text-pink-600">
-            {currentUser?.name}
-          </div>
-          <AiFillCaretDown />
-        </div>
-        {/* render conditionally */}
+          <Avatar src={currentUser?.image} />
+          {currentUser?.name && (
+            <span className="hidden sm:inline-block max-w-[120px] truncate text-sm font-medium text-[#18181B]">
+              {currentUser.name}
+            </span>
+          )}
+          <AiFillCaretDown
+            size={12}
+            className={`text-[#52525B] transition-transform duration-200 ${
+              isOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
         {isOpen && (
-          <div className="absolute rounded-md w-[170px] bg-white overflow-hidden top-12 right-0 text-sm flex flex-col cursor-pointer">
+          <div className="absolute right-0 top-12 w-[220px] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white p-1.5 text-sm shadow-soft flex flex-col">
             {currentUser ? (
-              <div>
-                <Link href="/orders">
-                  <MenuItem onClick={toggleOpen}>Your Orders</MenuItem>
+              <div className="flex flex-col gap-0.5">
+                <div className="px-3 py-2 border-b border-[#E5E7EB] mb-1">
+                  <p className="text-xs font-semibold text-[#18181B] truncate">
+                    {currentUser.name}
+                  </p>
+                  <p className="text-[11px] text-[#52525B] truncate">
+                    {currentUser.email}
+                  </p>
+                </div>
+                <Link href="/orders" className="rounded-xl overflow-hidden">
+                  <MenuItem onClick={toggleOpen}>Mes commandes</MenuItem>
                 </Link>
                 {currentUser.role === "ADMIN" && (
-                  <Link href="/admin">
-                    <MenuItem onClick={toggleOpen}>Admin Dashboard</MenuItem>
+                  <Link href="/admin" className="rounded-xl overflow-hidden">
+                    <MenuItem onClick={toggleOpen}>Tableau de bord Admin</MenuItem>
                   </Link>
                 )}
-                <MenuItem
-                  onClick={() => {
-                    toggleOpen();
-                    signOut();
-                  }}
-                >
-                  Log Out
-                </MenuItem>
+                <div className="my-1 border-t border-[#E5E7EB]" />
+                <div className="rounded-xl overflow-hidden text-red-600">
+                  <MenuItem
+                    onClick={() => {
+                      toggleOpen();
+                      signOut();
+                    }}
+                  >
+                    Se déconnecter
+                  </MenuItem>
+                </div>
               </div>
             ) : (
-              <div>
-                <Link href="/login">
-                  <MenuItem onClick={toggleOpen}>Login</MenuItem>
+              <div className="flex flex-col gap-0.5">
+                <Link href="/login" className="rounded-xl overflow-hidden">
+                  <MenuItem onClick={toggleOpen}>Se connecter</MenuItem>
                 </Link>
-                <Link href="/register">
-                  <MenuItem onClick={toggleOpen}>Register</MenuItem>
+                <Link href="/register" className="rounded-xl overflow-hidden">
+                  <MenuItem onClick={toggleOpen}>Créer un compte</MenuItem>
                 </Link>
               </div>
             )}

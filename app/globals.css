@@ -2,41 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-  --shop-ink: #101828;
-  --shop-muted: #667085;
-  --shop-accent: #e85d8f;
-  --shop-border: #e8edf3;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background: #f7f8fb;
-  color: var(--shop-ink);
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
-
-::selection {
-  background: rgba(232, 93, 143, 0.18);
-  color: var(--shop-ink);
-}
-
-:focus-visible {
-  outline: 2px solid var(--shop-accent);
-  outline-offset: 3px;
-}
-
-@layer components {
-  .shop-container {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+@layer base {
+  html {
+    scroll-behavior: smooth;
   }
 
-  .shop-eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.22em] text-slate-500;
+  body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #1D63ED;
+    color: #FFFFFF;
   }
 }

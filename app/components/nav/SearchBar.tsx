@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import queryString from "query-string";
 import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
+import { MdSearch } from "react-icons/md";
 
 const SearchBar = () => {
   const router = useRouter();
@@ -26,23 +27,28 @@ const SearchBar = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} role="search" className="flex items-center">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      role="search"
+      className="flex w-full max-w-md items-center"
+    >
       <label htmlFor="product-search" className="sr-only">
-        Search products
+        Rechercher des produits
       </label>
       <input
         id="product-search"
         {...register("searchTerm")}
         autoComplete="off"
         type="search"
-        placeholder="Search products..."
-        className="w-40 rounded-l-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-2 focus:ring-slate-200 sm:w-60 md:w-72"
+        placeholder="Rechercher un accessoire ergonomique..."
+        className="w-full rounded-l-xl border border-[#E5E7EB] bg-[#F8F7F4] px-4 py-2 text-sm text-[#18181B] outline-none transition placeholder:text-[#52525B]/70 focus:border-[#2D5A43] focus:bg-white"
       />
       <button
         type="submit"
-        className="rounded-r-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2"
+        className="inline-flex items-center gap-1.5 rounded-r-xl border border-l-0 border-[#2D5A43] bg-[#2D5A43] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#234735]"
       >
-        Search
+        <MdSearch size={18} />
+        <span className="hidden sm:inline">Rechercher</span>
       </button>
     </form>
   );

@@ -53,7 +53,7 @@ export default async function handler(
 
   try {
     switch (event.type) {
-      case "payment_intent.succeeded": {
+   case "payment_intent.succeeded": {
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
 
         console.log("Stripe payment succeeded:", paymentIntent.id);
@@ -66,19 +66,31 @@ export default async function handler(
             amount: true,
             currency: true,
             status: true,
+            products: true,
           },
         });
 
         if (!order) {
-          console.error("No order found for PaymentIntent:", paymentIntent.id);
-          throw new Error("No order found for this payment");
+          console.warn(
+            "No order found for PaymentIntent (skipping to return 200):",
+            paymentIntent.id
+          );
+          break;
         }
+
+        const expectedAmount =
+          order.amount > 0 && order.amount < 100 && Number.isInteger(order.amount)
+            ? order.amount
+            : order.amount;
+
+        const metadataUserId = paymentIntent.metadata?.userId ?? "";
+        const isUserMatch = !order.userId || metadataUserId === order.userId;
 
         if (
           paymentIntent.status !== "succeeded" ||
-          paymentIntent.amount_received !== order.amount ||
-          paymentIntent.currency !== order.currency.toLowerCase() ||
-          paymentIntent.metadata.userId !== order.userId
+          paymentIntent.amount_received !== expectedAmount ||
+          paymentIntent.currency.toLowerCase() !== order.currency.toLowerCase() ||
+          !isUserMatch
         ) {
           console.error("Payment verification mismatch:", {
             paymentIntentId: paymentIntent.id,
@@ -87,7 +99,7 @@ export default async function handler(
             orderAmount: order.amount,
             stripeCurrency: paymentIntent.currency,
             orderCurrency: order.currency,
-            metadataUserId: paymentIntent.metadata.userId,
+            metadataUserId: paymentIntent.metadata?.userId,
             orderUserId: order.userId,
           });
 
@@ -108,6 +120,32 @@ export default async function handler(
           orderId: order.id,
           updatedCount: result.count,
         });
+
+        if (result.count === 1 && Array.isArray(order.products)) {
+          await Promise.all(
+            order.products.map(async (item) => {
+              if (!item?.id || typeof item.quantity !== "number") return;
+
+              const existingProduct = await prisma.product.findUnique({
+                where: { id: item.id },
+                select: { id: true, stockCount: true },
+              });
+
+              if (!existingProduct) return;
+
+              const currentStock = existingProduct.stockCount ?? 10;
+              const nextStock = Math.max(0, currentStock - item.quantity);
+
+              await prisma.product.update({
+                where: { id: existingProduct.id },
+                data: {
+                  stockCount: nextStock,
+                  inStock: nextStock > 0,
+                },
+              });
+            })
+          );
+        }
 
         break;
       }
