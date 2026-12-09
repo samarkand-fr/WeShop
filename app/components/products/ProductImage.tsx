@@ -1,64 +1,56 @@
-// Importing necessary dependencies and types.
 "use client";
+
 import { CartProductType, SelectedImgType } from "@/types";
 import Image from "next/image";
 
-// Interface defining the props for the ProductImage component.
 interface ProductImageProps {
-  carteProduct: CartProductType; // The selected product in the cart.
-  product: any; // The product data containing images.
-  handleColorSelect: (value: SelectedImgType) => void; // Callback function to handle color selection.
+  carteProduct: CartProductType;
+  product: any;
+  handleColorSelect: (value: SelectedImgType) => void;
 }
 
-// ProductImage component represents a grid of product images and the selected product image.
 const ProductImage: React.FC<ProductImageProps> = ({
   carteProduct,
   product,
   handleColorSelect,
 }) => {
   return (
-    // Grid container for product images and selected image.
-    <div
-      className="grid grid-cols-6 gap-2 h-full max-h-[500px]
-    min-h-[300px] sm:min-h-[400px]"
-    >
-      {/* Container for selectable color images */}
-      <div
-        className="flex flex-col items-center justify-center gap-4 cursor-pointer border h-full max-h-[500px]
-    min-h-[300px] sm:min-h-[400px]"
-      >
-        {/* Mapping through product images for color selection */}
+    <div className="flex flex-col-reverse gap-3 sm:grid sm:grid-cols-6 sm:gap-4">
+      <div className="flex flex-row items-center justify-center gap-3 overflow-x-auto py-1 sm:flex-col sm:justify-start sm:overflow-visible">
         {product.images.map((image: SelectedImgType) => {
+          const isSelected = carteProduct.selectedImg.color === image.color;
           return (
-            <div
-              key={product.image}
+            <button
+              type="button"
+              key={image.color + image.image}
               onClick={() => handleColorSelect(image)}
-              className={`relative w-[80%] aspect-square rounded border-teal-300
-            ${
-              carteProduct.selectedImg.color === image.color
-                ? "border-[1.5px]"
-                : "border-none"
-            }`}
+              aria-label={`Voir la finition ${image.color}`}
+              className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-1 transition cursor-pointer sm:h-auto sm:w-full sm:aspect-square ${
+                isSelected
+                  ? "border-[#2D5A43]"
+                  : "border-[#E5E7EB] hover:border-[#2D5A43]/40"
+              }`}
             >
-              {/* Displaying the color image */}
               <Image
                 src={image.image}
                 alt={image.color}
                 fill
-                className="object-contain"
+                sizes="80px"
+                className="object-contain p-1"
               />
-            </div>
+            </button>
           );
         })}
       </div>
-      {/* Container for the selected product image */}
-      <div className="col-span-5 relative aspect-square">
-        {/* Displaying the selected product image */}
+
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-white sm:col-span-5">
         <Image
-          className="w-full h-full object-contain "
           fill
+          sizes="(max-width: 768px) 100vw, 45vw"
           src={carteProduct.selectedImg.image}
           alt={carteProduct.name}
+          className="object-contain p-6"
+          priority
         />
       </div>
     </div>

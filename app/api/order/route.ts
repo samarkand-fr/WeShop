@@ -23,7 +23,22 @@ export async function PUT(request: Request) {
         { status: 400 }
       );
     }
+    const existingOrder = await prisma.order.findUnique({
+      where: { id },
+      select: { id: true, status: true },
+    });
 
+    if (!existingOrder) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
+
+    if (deliveryStatus !== "pending" && existingOrder.status !== "complete") {
+      return NextResponse.json(
+        { error: "Cannot dispatch or deliver an unpaid order" },
+        { status: 400 }
+      );
+    }
+    
     const order = await prisma.order.update({
       where: { id },
       data: { deliveryStatus },

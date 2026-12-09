@@ -1,5 +1,5 @@
-"use client"
-// Import necessary dependencies and components
+"use client";
+
 import { Rating } from "@mui/material";
 import { CartProductType, SelectedImgType } from "@/types";
 import { useCallback, useEffect, useState } from "react";
@@ -8,25 +8,25 @@ import SetQuantity from "../../components/products/SetQuantity";
 import Button from "../../components/Button";
 import ProductImage from "../../components/products/ProductImage";
 import { useCart } from "@/hooks/useCart";
-import { MdChangeCircle } from "react-icons/md";
+import { MdCheckCircle } from "react-icons/md";
 import { useRouter } from "next/navigation";
+import { formatPrice } from "@/utils/formatPrice";
 
-// Interface for props received by ProductDetails component
-interface ProducDetailsProps {
+interface ProductDetailsProps {
   product: any;
 }
 
-//  Reusable component used for horizontal lines
-const Horizantal = () => {
-  return <hr className="w-[30%] my-2" />;
+type SpecTab = "posture" | "dimensions" | "materials";
+
+const USAGE_LABELS: Record<string, string> = {
+  TELETRAVAIL: "Télétravail",
+  BUREAU: "Bureau",
+  NOMADE: "Nomade",
 };
 
-// ProductDetails component definition
-const ProductDetails: React.FC<ProducDetailsProps> = ({ product }) => {
-  // Destructuring properties from the useCart hook
+const ProductDetails: React.FC<ProductDetailsProps> = ({ product }) => {
   const { handleAddProductToCart, cartProducts } = useCart();
-
-  // State variables for managing product in cart status and cart product details
+  const [activeTab, setActiveTab] = useState<SpecTab>("posture");
   const [isProductInCart, setIsProductInCart] = useState(false);
   const [cartProduct, setCartProduct] = useState<CartProductType>({
     id: product.id,
@@ -39,128 +39,234 @@ const ProductDetails: React.FC<ProducDetailsProps> = ({ product }) => {
     price: product.price,
   });
 
-  // Next.js router instance
   const router = useRouter();
 
-  // Effect to check if the product is already in the cart
   useEffect(() => {
     setIsProductInCart(false);
-
     if (cartProducts) {
       const existingIndex = cartProducts.findIndex(
-        (item) => item.id === product.id
+        (item) =>
+          item.id === product.id &&
+          item.selectedImg?.color === cartProduct.selectedImg?.color
       );
-
-      // Check if the product exists in the cart
       if (existingIndex > -1) {
         setIsProductInCart(true);
       }
     }
-  }, [cartProducts, product.id]);
+  }, [cartProducts, product.id, cartProduct.selectedImg?.color]);
 
-  // Calculate the average rating of the product based on reviews
-  const productRating = product.reviews.length
+  const productRating = product.reviews?.length
     ? product.reviews.reduce((acc: number, item: any) => item.rating + acc, 0) /
       product.reviews.length
     : 0;
 
-  // Handle color selection callback
   const handleColorSelect = useCallback((value: SelectedImgType) => {
-    // Set the selected image for the cart product
     setCartProduct((prev) => ({ ...prev, selectedImg: value }));
   }, []);
 
-  // Handle quantity increase callback
   const handleQtyIncrease = useCallback(() => {
-    if (cartProduct.quantity === 99) {
-      return;
-    }
+    setCartProduct((prev) =>
+      prev.quantity >= 99 ? prev : { ...prev, quantity: prev.quantity + 1 }
+    );
+  }, []);
 
-    setCartProduct((prev) => ({ ...prev, quantity: prev.quantity + 1 }));
-  }, [cartProduct]);
-
-  // Handle quantity decrease callback
   const handleQtyDecrease = useCallback(() => {
-    if (cartProduct.quantity === 1) {
-      return;
-    }
+    setCartProduct((prev) =>
+      prev.quantity <= 1 ? prev : { ...prev, quantity: prev.quantity - 1 }
+    );
+  }, []);
 
-    setCartProduct((prev) => ({ ...prev, quantity: prev.quantity - 1 }));
-  }, [cartProduct]);
+  const specs = product.ergonomicSpecs;
 
-  // Handle add to cart button click
-  const handleAddToCart = () => {
-    handleAddProductToCart(cartProduct);
-  };
-
-  // Render ProductDetails component
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-      <ProductImage
-        carteProduct={cartProduct}
-        product={product}
-        handleColorSelect={handleColorSelect}
-      />
-      <div className="flex flex-col gap-1 text-slate-500 text-sm">
-        <h2 className="font-medium text-2xl text-slate-700">{product.name}</h2>
+    <div className="grid grid-cols-1 gap-10 rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-soft md:grid-cols-2 md:p-10">
+      <div className="rounded-2xl bg-[#F8F7F4] p-4">
+        <ProductImage
+          carteProduct={cartProduct}
+          product={product}
+          handleColorSelect={handleColorSelect}
+        />
+      </div>
+
+      <div className="flex flex-col gap-4 text-sm text-[#52525B]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-[#EEF4F0] px-3 py-1 text-xs font-semibold text-[#2D5A43]">
+            {product.category}
+          </span>
+          <span className="text-xs font-medium text-[#52525B]">
+            Marque : {product.brand}
+          </span>
+        </div>
+
+        <h1 className="text-2xl font-semibold tracking-tight text-[#18181B] sm:text-3xl">
+          {product.name}
+        </h1>
+
+        <div className="flex items-center justify-between gap-4">
+          <div className="text-2xl font-bold text-[#18181B]">
+            {formatPrice(product.price)}
+          </div>
+          <div className="flex items-center gap-2">
+            <Rating value={productRating} readOnly size="small" precision={0.5} />
+            <span className="text-xs text-[#52525B]">
+              ({product.reviews?.length || 0} avis)
+            </span>
+          </div>
+        </div>
+
+        <p className="leading-relaxed text-[#52525B]">{product.description}</p>
+
         <div className="flex items-center gap-2">
-          <Rating value={productRating} readOnly />
-          <div>{product.reviews.length} reviews</div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+              product.inStock
+                ? "bg-[#EEF4F0] text-[#2D5A43]"
+                : "bg-rose-50 text-rose-700"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                product.inStock ? "bg-[#2D5A43]" : "bg-rose-500"
+              }`}
+            />
+            {product.inStock ? "En stock — Expédition 24/48h" : "Rupture de stock"}
+          </span>
         </div>
-        <Horizantal />
-        <div className="text-justify">{product.description}</div>
-        <Horizantal />
-        {/* Additional product details */}
-        <div>
-          <span className="font-semibold">CATEGORY:</span> {product.category}
-        </div>
-        <div>
-          <span className="font-semibold">BRAND: </span> {product.brand}
-        </div>
-        {/* Display stock status */}
-        <div className={product.inStock ? "text-teal-400" : "text-rose-400"}>
-          {product.inStock ? "In Stock" : "Out Of Stock"}
-        </div>
-        <Horizantal />
-        {/* Check if the product is in the cart */}
+
+        {specs && (
+          <div className="mt-2 rounded-2xl border border-[#E5E7EB] bg-[#F8F7F4] p-4">
+            <div className="mb-3 flex flex-wrap gap-2 border-b border-[#E5E7EB] pb-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab("posture")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  activeTab === "posture"
+                    ? "bg-[#2D5A43] text-white"
+                    : "text-[#52525B] hover:bg-white"
+                }`}
+              >
+                Bénéfices posture
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("dimensions")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  activeTab === "dimensions"
+                    ? "bg-[#2D5A43] text-white"
+                    : "text-[#52525B] hover:bg-white"
+                }`}
+              >
+                Dimensions &amp; Compatibilité
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("materials")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  activeTab === "materials"
+                    ? "bg-[#2D5A43] text-white"
+                    : "text-[#52525B] hover:bg-white"
+                }`}
+              >
+                Matériaux &amp; Garantie
+              </button>
+            </div>
+
+            {activeTab === "posture" && (
+              <div className="space-y-2 text-xs text-[#18181B]">
+                <p>
+                  <span className="font-semibold text-[#52525B]">Usages recommandés : </span>
+                  {specs.usage?.length
+                    ? specs.usage.map((u: string) => USAGE_LABELS[u] ?? u).join(", ")
+                    : "Télétravail & Bureau"}
+                </p>
+                {specs.tiltAngleMaxDeg !== null && specs.tiltAngleMaxDeg !== undefined && (
+                  <p>
+                    <span className="font-semibold text-[#52525B]">Inclinaison : </span>
+                    {specs.tiltAngleMinDeg ?? 0}° à {specs.tiltAngleMaxDeg}° pour réduire les tensions cervicales et des poignets.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {activeTab === "dimensions" && (
+              <div className="grid grid-cols-1 gap-2 text-xs text-[#18181B] sm:grid-cols-2">
+                {specs.vesaCompatibility?.length > 0 && (
+                  <div>
+                    <span className="font-semibold text-[#52525B]">VESA : </span>
+                    {specs.vesaCompatibility.join(", ")}
+                  </div>
+                )}
+                {specs.maxLoadKg && (
+                  <div>
+                    <span className="font-semibold text-[#52525B]">Charge max : </span>
+                    {specs.maxLoadKg} kg
+                  </div>
+                )}
+                {specs.adjustableHeightMaxCm && (
+                  <div>
+                    <span className="font-semibold text-[#52525B]">Hauteur réglable : </span>
+                    {specs.adjustableHeightMinCm ?? 0} – {specs.adjustableHeightMaxCm} cm
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === "materials" && (
+              <div className="space-y-2 text-xs text-[#18181B]">
+                {specs.materials?.length > 0 && (
+                  <p>
+                    <span className="font-semibold text-[#52525B]">Matériaux : </span>
+                    {specs.materials.join(", ")}
+                  </p>
+                )}
+                {specs.warrantyYears && (
+                  <p>
+                    <span className="font-semibold text-[#52525B]">Garantie fabricant : </span>
+                    {specs.warrantyYears} ans
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <hr className="border-[#E5E7EB]" />
+
+        <SetColor
+          cartProduct={cartProduct}
+          images={product.images}
+          handleColorSelect={handleColorSelect}
+        />
+
         {isProductInCart ? (
-          <>
-            <p className="mb-2 text-slate-500 flex items-center gap-1">
-              <MdChangeCircle size={20} className="text-teal-400" />
-              <span>Product added to cart</span>
+          <div className="space-y-3 pt-2">
+            <p className="flex items-center gap-2 text-sm font-medium text-[#2D5A43]">
+              <MdCheckCircle size={20} />
+              <span>Produit ajouté au panier</span>
             </p>
             <div className="max-w-[300px]">
-              {/* View cart button */}
               <Button
-                label="View Cart"
+                label="Voir mon panier"
                 outline
-                onClick={() => {
-                  router.push("/cart");
-                }}
+                onClick={() => router.push("/cart")}
               />
             </div>
-          </>
+          </div>
         ) : (
-          <>
-            {/* Render SetColor component for color selection */}
-            <SetColor
-              cartProduct={cartProduct}
-              images={product.images}
-              handleColorSelect={handleColorSelect}
-            />
-            <Horizantal />
-            {/* Render SetQuantity component for quantity selection */}
+          <div className="space-y-4 pt-1">
             <SetQuantity
               cartProduct={cartProduct}
               handleQtyIncrease={handleQtyIncrease}
               handleQtyDecrease={handleQtyDecrease}
             />
-            <Horizantal />
-            {/* Add to cart button */}
-            <div className="max-w-[300px]">
-              <Button label="Add to Cart" onClick={handleAddToCart} />
+            <div className="max-w-[320px]">
+              <Button
+                label={product.inStock ? "Ajouter au panier" : "Indisponible"}
+                disabled={!product.inStock}
+                onClick={() => handleAddProductToCart(cartProduct)}
+              />
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>

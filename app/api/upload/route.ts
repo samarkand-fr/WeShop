@@ -62,7 +62,7 @@ export async function POST(request: Request) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    const result = await new Promise<{ secure_url: string }>(
+    const result = await new Promise<{ secure_url: string; public_id: string }>(
       (resolve, reject) => {
         cloudinary.uploader.upload_stream(
           {
@@ -76,14 +76,17 @@ export async function POST(request: Request) {
               return;
             }
 
-            resolve({ secure_url: uploadResult.secure_url });
+            resolve({
+              secure_url: uploadResult.secure_url,
+              public_id: uploadResult.public_id,
+            });
           }
         ).end(buffer);
       }
     );
 
     return NextResponse.json(
-      { url: result.secure_url },
+      { url: result.secure_url, publicId: result.public_id },
       { status: 201 }
     );
   } catch (error) {

@@ -1,40 +1,48 @@
-// Importing necessary dependencies and types.
 "use client";
+
 import { CartProductType } from "@/types";
 
-// Interface defining the props for the SetQuantity component.
-interface SetQtypRops {
-  cartCounter?: boolean; // Flag to decide in which component is rendered.
-  cartProduct: CartProductType; // The cart product data.
-  handleQtyIncrease: () => void; // Callback function to handle quantity increase.
-  handleQtyDecrease: () => void; // Callback function to handle quantity decrease.
+interface SetQtyProps {
+  cartCounter?: boolean;
+  cartProduct: CartProductType;
+  handleQtyIncrease: () => void;
+  handleQtyDecrease: () => void;
 }
 
-// Common button styles for quantity buttons.
-const btnStyles = "border-[1.2px] border-slate-300 px-2 rounded";
+const btnStyles =
+  "flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F8F7F4] text-sm font-medium text-[#18181B] transition hover:border-[#2D5A43] hover:text-[#2D5A43]";
 
-// SetQuantity component represents a section for setting the quantity.
-const SetQuantity: React.FC<SetQtypRops> = ({
+const SetQuantity: React.FC<SetQtyProps> = ({
   cartCounter,
   cartProduct,
   handleQtyIncrease,
   handleQtyDecrease,
 }) => {
   return (
-    // Container for the quantity section.
-    <div className="flex gap-8 item-center">
-      {/* Conditional rendering of the label based on the component type */}
-      {cartCounter ? " " : <div className="font-semibold"> QUANTITY: </div>}
-      {/* Container for quantity buttons and display */}
-      <div className="flex gap-4 items-center text-base">
-        {/* Button to decrease quantity */}
-        <button className={btnStyles} onClick={handleQtyDecrease}>
+    <div className="flex items-center gap-6">
+      {!cartCounter && (
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#52525B]">
+          Quantité :
+        </span>
+      )}
+      <div className="flex items-center gap-3 text-sm">
+        <button
+          type="button"
+          aria-label="Diminuer la quantité"
+          className={btnStyles}
+          onClick={handleQtyDecrease}
+        >
           -
         </button>
-        {/* Displaying the current quantity */}
-        <div>{cartProduct.quantity}</div>
-        {/* Button to increase quantity */}
-        <button className={btnStyles} onClick={handleQtyIncrease}>
+        <span className="min-w-[1.5rem] text-center font-semibold text-[#18181B]">
+          {cartProduct.quantity}
+        </span>
+        <button
+          type="button"
+          aria-label="Augmenter la quantité"
+          className={btnStyles}
+          onClick={handleQtyIncrease}
+        >
           +
         </button>
       </div>

@@ -2,11 +2,11 @@
 
 import Button from "@/app/components/Button";
 import Heading from "@/app/components/Heading";
-import Input from "@/app/components/inputs/Input";
 import { SafeUser } from "@/types";
 import { Rating } from "@mui/material";
 import { Order, Product, Review } from "@prisma/client";
 import axios from "axios";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
@@ -19,6 +19,7 @@ interface AddRatingProps {
 
 const AddRating: React.FC<AddRatingProps> = ({ product, user }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [ratingValue, setRatingValue] = useState<number>(0);
   const router = useRouter();
   const {
     register,
@@ -31,15 +32,15 @@ const AddRating: React.FC<AddRatingProps> = ({ product, user }) => {
   });
 
   const onSubmit: SubmitHandler<FieldValues> = async (data) => {
-    const rating = Number(data.rating);
+    const rating = Number(data.rating || ratingValue);
     const comment = String(data.comment ?? "").trim();
 
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-      toast.error("Please select a rating from 1 to 5");
+      toast.error("Veuillez sélectionner une note entre 1 et 5 étoiles.");
       return;
     }
     if (!comment) {
-      toast.error("Please write a comment");
+      toast.error("Veuillez rédiger un commentaire.");
       return;
     }
 
@@ -50,57 +51,95 @@ const AddRating: React.FC<AddRatingProps> = ({ product, user }) => {
         rating,
         comment,
       });
-      toast.success("Review submitted");
-      router.refresh();
+      toast.success("Merci ! Votre avis a été publié.");
+      setRatingValue(0);
       reset();
+      router.refresh();
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.error ?? "Unable to submit your review"
+        error?.response?.data?.error ?? "Impossible d'enregistrer votre avis"
       );
     } finally {
       setIsLoading(false);
     }
   };
 
-  if (!user || !product) return null;
+  if (!product) return null;
 
-  const deliveredOrder = user.orders.some(
-    (order) =>
-      order.products.some((item) => item.id === product.id) &&
-      order.deliveryStatus === "delivered" &&
-      order.status === "complete"
-  );
+  if (!user) {
+    return (
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-card">
+        <Heading title="Partagez votre expérience" />
+        <p className="mt-2 text-sm text-[#52525B]">
+          Connectez-vous pour noter cet accessoire et aider les autres télétravailleurs.
+        </p>
+        <div className="mt-4 max-w-[220px]">
+          <Link
+            href="/login"
+            className="inline-flex w-full items-center justify-center rounded-xl border border-[#2D5A43] bg-[#2D5A43] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#234735]"
+          >
+            Se connecter
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const userReview = product.reviews.some(
     (review) => review.userId === user.id
   );
 
-  if (userReview || !deliveredOrder) return null;
+  if (userReview) {
+    return (
+      <div className="rounded-2xl border border-[#E5E7EB] bg-[#EEF4F0] p-5 text-sm font-medium text-[#2D5A43]">
+        Vous avez déjà publié un avis pour cet article. Merci pour votre retour !
+      </div>
+    );
+  }
 
   return (
-    <div className="flex max-w-[500px] flex-col gap-2">
-      <Heading title="Rate this product" />
-      <Rating
-        onChange={(_, newValue) =>
-          setValue("rating", newValue ?? 0, {
-            shouldTouch: true,
-            shouldDirty: true,
-            shouldValidate: true,
-          })
-        }
-      />
-      <Input
-        id="comment"
-        label="Comment"
-        disabled={isLoading}
-        register={register}
-        errors={errors}
-        required
-      />
-      <Button
-        label={isLoading ? "Submitting..." : "Rate Product"}
-        disabled={isLoading}
-        onClick={handleSubmit(onSubmit)}
-      />
+    <div className="flex flex-col gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-card">
+      <Heading title="Évaluer ce produit" />
+      <div className="flex items-center gap-3">
+        <span className="text-sm font-medium text-[#52525B]">Votre note :</span>
+        <Rating
+          value={ratingValue}
+          onChange={(_, newValue) => {
+            const val = newValue ?? 0;
+            setRatingValue(val);
+            setValue("rating", val, {
+              shouldTouch: true,
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+          }}
+        />
+      </div>
+      <div>
+        <label
+          htmlFor="comment"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#52525B]"
+        >
+          Votre commentaire
+        </label>
+        <textarea
+          id="comment"
+          rows={3}
+          disabled={isLoading}
+          placeholder="Confort d'utilisation, stabilité, matériaux, impact sur votre posture..."
+          {...register("comment", { required: true })}
+          className={`w-full rounded-xl border bg-[#F8F7F4] p-3 text-sm text-[#18181B] outline-none transition placeholder:text-[#52525B]/60 focus:border-[#2D5A43] focus:bg-white ${
+            errors.comment ? "border-rose-400" : "border-[#E5E7EB]"
+          }`}
+        />
+      </div>
+      <div className="max-w-[260px]">
+        <Button
+          label={isLoading ? "Envoi en cours..." : "Publier mon avis"}
+          disabled={isLoading}
+          onClick={handleSubmit(onSubmit)}
+        />
+      </div>
     </div>
   );
 };

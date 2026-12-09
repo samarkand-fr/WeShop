@@ -111,38 +111,34 @@ export async function POST(request: Request) {
 
       const currentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
       if (
-        currentIntent.metadata.userId !== currentUser.id ||
-        !["requires_payment_method", "requires_confirmation"].includes(
+        currentIntent.metadata.userId === currentUser.id &&
+        currentIntent.currency === "eur" &&
+        ["requires_payment_method", "requires_confirmation"].includes(
           currentIntent.status
         )
       ) {
-        return NextResponse.json(
-          { error: "This payment session can no longer be updated" },
-          { status: 409 }
-        );
-      }
-
-      const updatedIntent = await stripe.paymentIntents.update(paymentIntentId, {
-        amount: total,
-      });
-      const updatedOrder = await prisma.order.update({
-        where: { paymentIntentId },
-        data: {
+        const updatedIntent = await stripe.paymentIntents.update(paymentIntentId, {
           amount: total,
-          products: verifiedItems,
-          status: "pending",
-        },
-      });
+        });
+        const updatedOrder = await prisma.order.update({
+          where: { paymentIntentId },
+          data: {
+            amount: total,
+            products: verifiedItems,
+            status: "pending",
+          },
+        });
 
-      return NextResponse.json({
-        paymentIntent: updatedIntent,
-        order: updatedOrder,
-      });
+        return NextResponse.json({
+          paymentIntent: updatedIntent,
+          order: updatedOrder,
+        });
+      }
     }
 
     const paymentIntent = await stripe.paymentIntents.create({
       amount: total,
-      currency: "usd",
+      currency: "eur",
       automatic_payment_methods: { enabled: true },
       metadata: { userId: currentUser.id },
     });
@@ -151,7 +147,7 @@ export async function POST(request: Request) {
       data: {
         user: { connect: { id: currentUser.id } },
         amount: total,
-        currency: "usd",
+        currency: "eur",
         status: "pending",
         deliveryStatus: "pending",
         paymentIntentId: paymentIntent.id,

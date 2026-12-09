@@ -1,62 +1,81 @@
-
 import getCurrentUser from "@/actions/getCurrentUser";
+import { deleteCloudinaryAssets } from "@/libs/cloudinary";
 import prisma from "@/libs/prismadb";
 import { NextResponse } from "next/server";
-import { ObjectId } from "mongodb";
+
+interface IParams {
+  id?: string;
+}
+
+export async function GET(
+  _request: Request,
+  { params }: { params: IParams }
+) {
+  try {
+    const { id } = params;
+    if (!id) {
+      return NextResponse.json({ error: "Missing product id" }, { status: 400 });
+    }
+
+    const product = await prisma.product.findUnique({
+      where: { id },
+      include: {
+        reviews: {
+          include: { user: true },
+          orderBy: { createdDate: "desc" },
+        },
+      },
+    });
+
+    if (!product) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(product);
+  } catch (error) {
+    console.error("Product get error:", error);
+    return NextResponse.json(
+      { error: "Unable to fetch product" },
+      { status: 500 }
+    );
+  }
+}
 
 export async function DELETE(
-  request: Request,
-  { params }: { params: { id: string } }
+  _request: Request,
+  { params }: { params: IParams }
 ) {
   try {
     const currentUser = await getCurrentUser();
 
     if (!currentUser || currentUser.role !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Access denied" },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: "Access denied" }, { status: 403 });
     }
 
-    const productId = params.id;
-
-    if (!ObjectId.isValid(productId)) {
-      return NextResponse.json(
-        { error: "Invalid product ID" },
-        { status: 400 }
-      );
+    const { id } = params;
+    if (!id) {
+      return NextResponse.json({ error: "Missing product id" }, { status: 400 });
     }
 
-    const existingProduct = await prisma.product.findUnique({
-      where: { id: productId },
-      select: { id: true },
+    const existing = await prisma.product.findUnique({
+      where: { id },
+      select: { id: true, images: true },
     });
 
-    if (!existingProduct) {
-      return NextResponse.json(
-        { error: "Product not found" },
-        { status: 404 }
-      );
+    if (!existing) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    const deletedProduct = await prisma.$transaction(async (tx) => {
-      await tx.review.deleteMany({
-        where: { productId },
-      });
-
-      return tx.product.delete({
-        where: { id: productId },
-      });
+    await prisma.product.delete({
+      where: { id },
     });
 
-    return NextResponse.json({
-      success: true,
-      message: "Product and associated reviews deleted successfully",
-      product: deletedProduct,
-    });
+    const publicIds = existing.images.map((img) => img.publicId);
+    await deleteCloudinaryAssets(publicIds);
+
+    return NextResponse.json({ deleted: true, id });
   } catch (error) {
-    console.error("Error deleting product:", error);
-
+    console.error("Product delete error:", error);
     return NextResponse.json(
       { error: "Unable to delete product" },
       { status: 500 }

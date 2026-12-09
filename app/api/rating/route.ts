@@ -6,7 +6,10 @@ export async function POST(request: Request) {
   try {
     const currentUser = await getCurrentUser();
     if (!currentUser) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Veuillez vous connecter pour publier un avis." },
+        { status: 401 }
+      );
     }
 
     const body = await request.json();
@@ -24,7 +27,10 @@ export async function POST(request: Request) {
       comment.length > 1000
     ) {
       return NextResponse.json(
-        { error: "Please provide a product, a rating from 1 to 5 and a valid comment." },
+        {
+          error:
+            "Veuillez sélectionner une note de 1 à 5 et rédiger un commentaire valide.",
+        },
         { status: 400 }
       );
     }
@@ -34,19 +40,9 @@ export async function POST(request: Request) {
       select: { id: true },
     });
     if (!product) {
-      return NextResponse.json({ error: "Product not found" }, { status: 404 });
-    }
-
-    const hasDeliveredOrder = currentUser.orders.some((order) =>
-      order.products.some((item) => item.id === productId) &&
-      order.deliveryStatus === "delivered" &&
-      order.status === "complete"
-    );
-
-    if (!hasDeliveredOrder) {
       return NextResponse.json(
-        { error: "You can review a product after its delivery" },
-        { status: 403 }
+        { error: "Produit introuvable." },
+        { status: 404 }
       );
     }
 
@@ -56,7 +52,7 @@ export async function POST(request: Request) {
     });
     if (existingReview) {
       return NextResponse.json(
-        { error: "You have already reviewed this product" },
+        { error: "Vous avez déjà publié un avis pour ce produit." },
         { status: 409 }
       );
     }
@@ -68,13 +64,18 @@ export async function POST(request: Request) {
         productId,
         userId: currentUser.id,
       },
+      include: {
+        user: {
+          select: { id: true, name: true, image: true },
+        },
+      },
     });
 
     return NextResponse.json(review, { status: 201 });
   } catch (error) {
     console.error("Unable to submit product review:", error);
     return NextResponse.json(
-      { error: "Unable to submit your review" },
+      { error: "Impossible d'enregistrer votre avis pour le moment." },
       { status: 500 }
     );
   }

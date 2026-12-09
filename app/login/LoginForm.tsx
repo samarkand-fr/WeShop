@@ -1,5 +1,5 @@
-"use client"
-// Import necessary libraries and components.
+"use client";
+
 import { useEffect, useState } from "react";
 import Heading from "../components/Heading";
 import Input from "../components/inputs/Input";
@@ -12,16 +12,13 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { SafeUser } from "@/types";
 
-// Define the properties expected by the LoginForm component.
 interface LoginFormProps {
   currentUser: SafeUser | null | undefined;
 }
 
-// LoginForm component for user authentication.
 const LoginForm: React.FC<LoginFormProps> = ({ currentUser }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  // React Hook Form configuration.
   const {
     register,
     handleSubmit,
@@ -35,7 +32,6 @@ const LoginForm: React.FC<LoginFormProps> = ({ currentUser }) => {
 
   const router = useRouter();
 
-  // Redirect user if already logged in.
   useEffect(() => {
     if (currentUser) {
       router.push("/cart");
@@ -43,52 +39,49 @@ const LoginForm: React.FC<LoginFormProps> = ({ currentUser }) => {
     }
   }, [currentUser, router]);
 
-  // Handle form submission.
   const onSubmit: SubmitHandler<FieldValues> = (data) => {
     setIsLoading(true);
 
-    // Sign in using NextAuth credentials provider.
     signIn("credentials", {
       ...data,
       redirect: false,
     }).then((response) => {
       setIsLoading(false);
 
-      // Handle response from the authentication process.
       if (response?.ok) {
         router.push("/cart");
         router.refresh();
-        toast.success("Logged in successfully");
+        toast.success("Connexion réussie");
       }
       if (response?.error) {
-        toast.error("Invalid email or password");
+        toast.error("E-mail ou mot de passe invalide");
       }
     });
   };
 
-  // Display loading message while redirecting.
   if (currentUser) {
-    return <p className="text-center">Logged In, Redirecting ....</p>;
+    return (
+      <p className="text-center text-sm text-[#52525B]">
+        Connecté, redirection en cours...
+      </p>
+    );
   }
 
-  // Render the login form.
   return (
     <>
-      <Heading title="Sign In for Weshop" />
-      {/* Button to sign in with Google */}
+      <Heading title="Se connecter à WeShop" />
       <Button
         outline
-        label="Continue with Google"
+        label="Continuer avec Google"
         icon={AiOutlineGoogle}
         onClick={() => {
-          signIn("google");
+          signIn("google", { callbackUrl: "/cart" });
         }}
       />
-      <hr className="bg-slate-300 w-full h-px" />
-      {/* Input fields for email and password */}
+      <hr className="h-px w-full bg-[#E5E7EB]" />
       <Input
         id="email"
-        label="Email"
+        label="Adresse e-mail"
         disabled={isLoading}
         register={register}
         errors={errors}
@@ -96,21 +89,25 @@ const LoginForm: React.FC<LoginFormProps> = ({ currentUser }) => {
       />
       <Input
         id="password"
-        label="Password"
+        label="Mot de passe"
         disabled={isLoading}
         register={register}
         errors={errors}
         required
         type="password"
       />
-      {/* Button to submit the login form */}
-      <Button label={isLoading ? "Loading" : "Login"} onClick={handleSubmit(onSubmit)} />
-      {/* Link to navigate to the registration page */}
-      <p className="text-sm">
-        Do not have an account?
-        <Link href="/register" className="underline">
-          {" "}
-          Sign Up{" "}
+      <Button
+        label={isLoading ? "Connexion..." : "Se connecter"}
+        disabled={isLoading}
+        onClick={handleSubmit(onSubmit)}
+      />
+      <p className="text-sm text-[#52525B]">
+        Pas encore de compte ?{" "}
+        <Link
+          href="/register"
+          className="font-medium text-[#2D5A43] underline underline-offset-4"
+        >
+          Créer un compte
         </Link>
       </p>
     </>

@@ -94,7 +94,7 @@ export const CartContextProvider = ({ children }: Props) => {
           : item
       );
     });
-    toast.success("Product added to cart");
+    toast.success("Produit ajouté au panier");
   }, []);
 
   const handleRemoveProductFromCart = useCallback(
@@ -105,7 +105,7 @@ export const CartContextProvider = ({ children }: Props) => {
         );
         return updated.length ? updated : null;
       });
-      toast.success("Product removed from cart");
+      toast.success("Produit retiré du panier");
     },
     []
   );
@@ -115,7 +115,7 @@ export const CartContextProvider = ({ children }: Props) => {
       const items = current ?? [];
       const existingItem = items.find((item) => isSameCartItem(item, product));
       if (!existingItem || existingItem.quantity >= 99) {
-        toast.error("Maximum quantity reached");
+        toast.error("Quantité maximale atteinte");
         return current;
       }
       return items.map((item) =>
@@ -131,7 +131,7 @@ export const CartContextProvider = ({ children }: Props) => {
       const items = current ?? [];
       const existingItem = items.find((item) => isSameCartItem(item, product));
       if (!existingItem || existingItem.quantity <= 1) {
-        toast.error("Minimum quantity reached");
+        toast.error("Quantité minimale atteinte");
         return current;
       }
       return items.map((item) =>

@@ -1,15 +1,19 @@
-// Interface defining the props for the NullData component.
+import Link from "next/link";
+
 interface NullDataProps {
-  title: string; // The message or title to be displayed.
+  title: string;
 }
 
-// NullData component represents a display when there is no data.
 const NullData: React.FC<NullDataProps> = ({ title }) => {
   return (
-    // Container for the NullData message with flex layout and centering.
-    <div className="w-full h-[50vh] flex items-center justify-center text-xl md:text-2xl">
-      {/* Displaying the title or message. */}
-      <p className="font-medium">{title}</p>
+    <div className="flex min-h-[36vh] w-full flex-col items-center justify-center gap-4 rounded-2xl border border-[#E5E7EB] bg-white px-6 py-12 text-center shadow-card">
+      <p className="text-lg font-medium text-[#18181B] md:text-xl">{title}</p>
+      <Link
+        href="/"
+        className="inline-flex items-center justify-center rounded-xl bg-[#2D5A43] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#234735]"
+      >
+        Réinitialiser les filtres
+      </Link>
     </div>
   );
 };

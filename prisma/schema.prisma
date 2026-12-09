@@ -41,18 +41,58 @@ model User {
   accounts      Account[]
   orders        Order[]
   reviews       Review[]
+  cart          Cart?
+}
+
+model Category {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  slug        String    @unique
+  description String?
+  icon        String?
+  image       String?
+  isActive    Boolean   @default(true)
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@index([isActive, order])
 }
 
 model Product {
-id  String @id @default(auto()) @map("_id") @db.ObjectId
-name String
-description String
-price Float
-brand String
-category String
-inStock Boolean
-images Image[]
-reviews Review[]
+  id             String          @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  slug           String?         @unique
+  sku            String?         @unique
+  description    String
+  price          Float
+  brand          String
+  category       String
+  categoryId     String?         @db.ObjectId
+  categoryRef    Category?       @relation(fields: [categoryId], references: [id])
+  inStock        Boolean
+  stockCount     Int?            @default(10)
+  images         Image[]
+  ergonomicSpecs ErgonomicSpecs?
+  reviews        Review[]
+  createdAt      DateTime?       @default(now())
+  updatedAt      DateTime?       @updatedAt
+
+  @@index([category])
+  @@index([categoryId])
+  @@index([inStock])
+  @@index([price])
+  @@index([brand])
+}
+
+model Cart {
+  id        String            @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String            @unique @db.ObjectId
+  items     CartProductType[]
+  updatedAt DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Review{
@@ -66,6 +106,7 @@ model Review{
   product Product @relation(fields: [productId],references: [id])
   user User @relation(fields: [userId],references: [id], onDelete : Cascade)
 
+  @@index([productId, createdDate])
 }
 
 model Order {
@@ -82,7 +123,8 @@ address Address?
 
  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-
+  @@index([userId, createdDate])
+  @@index([status])
 }
 
 type CartProductType {
@@ -98,9 +140,28 @@ type CartProductType {
 }
 
 type Image {
-  color String
+  color     String
   colorCode String
-  image String
+  image     String
+  publicId  String?
+}
+
+type ErgonomicSpecs {
+  vesaCompatibility     String[]
+  maxLoadKg             Float?
+  adjustableHeightMinCm Float?
+  adjustableHeightMaxCm Float?
+  tiltAngleMinDeg       Int?
+  tiltAngleMaxDeg       Int?
+  materials             String[]
+  usage                 UsageContext[]
+  warrantyYears         Int?
+}
+
+enum UsageContext {
+  TELETRAVAIL
+  BUREAU
+  NOMADE
 }
 
 type Address{

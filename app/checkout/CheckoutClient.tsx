@@ -14,7 +14,12 @@ const stripePromise = loadStripe(
 );
 
 const CheckoutClient = () => {
-  const { cartProducts, paymentIntent, handleSetPaymentIntent, handleClearCart } = useCart();
+  const {
+    cartProducts,
+    paymentIntent,
+    handleSetPaymentIntent,
+    handleClearCart,
+  } = useCart();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState("");
@@ -36,7 +41,8 @@ const CheckoutClient = () => {
     const verifyRedirectedPayment = async () => {
       try {
         const stripe = await stripePromise;
-        if (!stripe) throw new Error("Unable to connect to the payment provider");
+        if (!stripe)
+          throw new Error("Impossible de se connecter au prestataire de paiement");
 
         const { paymentIntent: returnedIntent, error: stripeError } =
           await stripe.retrievePaymentIntent(redirectedClientSecret);
@@ -44,7 +50,7 @@ const CheckoutClient = () => {
         if (cancelled) return;
         if (stripeError) {
           throw new Error(
-            stripeError.message ?? "Unable to verify your payment"
+            stripeError.message ?? "Impossible de vérifier votre paiement"
           );
         }
 
@@ -52,25 +58,29 @@ const CheckoutClient = () => {
           handleClearCart();
           handleSetPaymentIntent(null);
           setPaymentSuccess(true);
-          toast.success("Payment completed successfully");
+          toast.success("Paiement effectué avec succès");
         } else if (returnedIntent?.status === "processing") {
           setPaymentProcessing(true);
-          toast("Your payment is still processing. Check your orders shortly.");
+          toast("Votre paiement est en cours de traitement.");
         } else {
-          setError("The payment was not completed. Please try again.");
+          setError("Le paiement n'a pas abouti. Veuillez réessayer.");
         }
       } catch (verificationError) {
         if (cancelled) return;
         const message =
           verificationError instanceof Error
             ? verificationError.message
-            : "Unable to verify your payment";
+            : "Impossible de vérifier votre paiement";
         setError(message);
         toast.error(message);
       } finally {
         if (!cancelled) {
           setLoading(false);
-          window.history.replaceState({}, document.title, window.location.pathname);
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+          );
         }
       }
     };
@@ -82,7 +92,12 @@ const CheckoutClient = () => {
   }, [handleClearCart, handleSetPaymentIntent]);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("payment_intent_client_secret")) return;
+    if (
+      new URLSearchParams(window.location.search).has(
+        "payment_intent_client_secret"
+      )
+    )
+      return;
     if (!cartProducts?.length) {
       setClientSecret("");
       return;
@@ -112,10 +127,10 @@ const CheckoutClient = () => {
 
         const data = await response.json();
         if (!response.ok) {
-          throw new Error(data?.error ?? "Unable to initialize checkout");
+          throw new Error(data?.error ?? "Impossible d'initialiser le paiement");
         }
         if (!data?.paymentIntent?.client_secret || !data?.paymentIntent?.id) {
-          throw new Error("The payment provider returned an invalid response");
+          throw new Error("Réponse invalide du prestataire de paiement");
         }
 
         setClientSecret(data.paymentIntent.client_secret);
@@ -126,7 +141,7 @@ const CheckoutClient = () => {
         const message =
           checkoutError instanceof Error
             ? checkoutError.message
-            : "Something went wrong while preparing checkout";
+            : "Une erreur est survenue lors de la préparation du paiement";
         setError(message);
         toast.error(message);
       } finally {
@@ -140,9 +155,14 @@ const CheckoutClient = () => {
 
   const options = {
     clientSecret,
+    locale: "fr" as const,
     appearance: {
       theme: "stripe" as const,
       labels: "floating" as const,
+      variables: {
+        colorPrimary: "#2D5A43",
+        borderRadius: "12px",
+      },
     },
   };
 
@@ -162,16 +182,19 @@ const CheckoutClient = () => {
       ) : null}
 
       {loading && (
-        <p role="status" className="py-8 text-center text-slate-500">
-          Preparing secure checkout...
+        <p role="status" className="py-8 text-center text-[#52525B]">
+          Préparation du paiement sécurisé...
         </p>
       )}
 
       {error && (
-        <div role="alert" className="space-y-3 rounded-lg bg-rose-50 p-4 text-center text-rose-700">
-          <p>{error}</p>
+        <div
+          role="alert"
+          className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center text-rose-700"
+        >
+          <p className="text-sm font-medium">{error}</p>
           <Button
-            label="Try again"
+            label="Réessayer"
             onClick={() => {
               setError(null);
               setClientSecret("");
@@ -181,32 +204,39 @@ const CheckoutClient = () => {
         </div>
       )}
 
-      {!loading && !error && !cartProducts?.length && !paymentSuccess && (
-        <div className="space-y-4 py-10 text-center">
-          <p className="text-slate-600">Your cart is empty.</p>
-          <Button label="Continue shopping" onClick={() => router.push("/")} />
-        </div>
-      )}
+      {!loading &&
+        !error &&
+        !cartProducts?.length &&
+        !paymentSuccess &&
+        !paymentProcessing && (
+          <div className="space-y-4 py-10 text-center">
+            <p className="text-[#52525B]">Votre panier est vide.</p>
+            <Button label="Découvrir le catalogue" onClick={() => router.push("/")} />
+          </div>
+        )}
 
       {paymentProcessing && !paymentSuccess && (
         <div className="flex flex-col items-center gap-4 py-8">
-          <p className="text-center font-semibold text-amber-600">
-            Your payment is processing. You can check your order status shortly.
+          <p className="text-center font-semibold text-[#C27849]">
+            Votre paiement est en cours de traitement. Vous pourrez consulter le statut de votre commande d&apos;ici quelques instants.
           </p>
-          <div className="w-full max-w-[240px]">
-            <Button label="View your orders" onClick={() => router.push("/orders")} />
+          <div className="w-full max-w-[260px]">
+            <Button
+              label="Voir mes commandes"
+              onClick={() => router.push("/orders")}
+            />
           </div>
         </div>
       )}
 
       {paymentSuccess && (
         <div className="flex flex-col items-center gap-4 py-8">
-          <p className="text-center font-semibold text-teal-600">
-            Payment successful. Thank you for your order!
+          <p className="text-center text-lg font-semibold text-[#2D5A43]">
+            Paiement confirmé. Merci pour votre commande !
           </p>
-          <div className="w-full max-w-[240px]">
+          <div className="w-full max-w-[260px]">
             <Button
-              label="View your orders"
+              label="Voir mes commandes"
               onClick={() => router.push("/orders")}
             />
           </div>
