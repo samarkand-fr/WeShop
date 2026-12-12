@@ -1,10 +1,18 @@
-import prisma from "@/libs/prismadb"
+
+import prisma from "@/libs/prismadb";
 
 export default async function getUsers() {
-    try {
-        const users = prisma?.user.findMany()
-        return users
-    } catch (error: any) {
-        throw new Error(error)
-    }
+  try {
+    return await prisma.user.findMany({
+      where: {
+        role: "USER",
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching customers:", error);
+    throw new Error("Unable to fetch customers");
+  }
 }

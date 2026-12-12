@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useState } from "react";
@@ -15,6 +16,7 @@ interface UserMenuProps {
 
 const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
   const [isOpen, setIsOpen] = useState(false);
+
   const toggleOpen = useCallback(() => {
     setIsOpen((prev) => !prev);
   }, []);
@@ -28,11 +30,13 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
           className="flex flex-row items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-sm text-[#18181B] shadow-sm transition hover:border-[#2D5A43]/40 hover:shadow-soft cursor-pointer"
         >
           <Avatar src={currentUser?.image} />
+
           {currentUser?.name && (
             <span className="hidden sm:inline-block max-w-[120px] truncate text-sm font-medium text-[#18181B]">
               {currentUser.name}
             </span>
           )}
+
           <AiFillCaretDown
             size={12}
             className={`text-[#52525B] transition-transform duration-200 ${
@@ -53,21 +57,26 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
                     {currentUser.email}
                   </p>
                 </div>
-                <Link href="/orders" className="rounded-xl overflow-hidden">
-                  <MenuItem onClick={toggleOpen}>Mes commandes</MenuItem>
-                </Link>
-                {currentUser.role === "ADMIN" && (
-                  <Link href="/admin" className="rounded-xl overflow-hidden">
-                    <MenuItem onClick={toggleOpen}>Tableau de bord Admin</MenuItem>
+
+                {currentUser.role !== "ADMIN" && (
+                  <Link href="/orders" className="rounded-xl overflow-hidden">
+                    <MenuItem onClick={toggleOpen}>
+                      Mes commandes
+                    </MenuItem>
                   </Link>
                 )}
+
                 <div className="my-1 border-t border-[#E5E7EB]" />
+
                 <div className="rounded-xl overflow-hidden text-red-600">
                   <MenuItem
-                    onClick={() => {
-                      toggleOpen();
-                      signOut();
-                    }}
+                    onClick={async () => {
+                            toggleOpen();
+                            await signOut({
+                            callbackUrl: "/",
+                            redirect: true,
+                  });
+                      }}
                   >
                     Se déconnecter
                   </MenuItem>
@@ -76,17 +85,23 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
             ) : (
               <div className="flex flex-col gap-0.5">
                 <Link href="/login" className="rounded-xl overflow-hidden">
-                  <MenuItem onClick={toggleOpen}>Se connecter</MenuItem>
+                  <MenuItem onClick={toggleOpen}>
+                    Se connecter
+                  </MenuItem>
                 </Link>
+
                 <Link href="/register" className="rounded-xl overflow-hidden">
-                  <MenuItem onClick={toggleOpen}>Créer un compte</MenuItem>
+                  <MenuItem onClick={toggleOpen}>
+                    Créer un compte
+                  </MenuItem>
                 </Link>
               </div>
             )}
           </div>
         )}
       </div>
-      {isOpen ? <BackDrop onClick={toggleOpen} /> : null}
+
+      {isOpen && <BackDrop onClick={toggleOpen} />}
     </>
   );
 };

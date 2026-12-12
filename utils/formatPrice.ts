@@ -1,15 +1,15 @@
-export const formatPrice = (amount: number) => {
+
+export const formatPrice = (amount: number): string => {
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR",
   }).format(amount);
 };
 
-export const formatPriceToDollars = (amount: number): string => {
-  const amountInMajor = amount / 100;
-
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "EUR",
-  }).format(amountInMajor);
+// Convertit les centimes en euros
+export const formatCentsToEuros = (amount: number): string => {
+  return formatPrice(amount / 100);
 };
+
+// Compatibilité avec les anciens imports
+export const formatPriceToDollars = formatCentsToEuros;

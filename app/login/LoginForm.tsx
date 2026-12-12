@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -18,6 +19,7 @@ interface LoginFormProps {
 
 const LoginForm: React.FC<LoginFormProps> = ({ currentUser }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const {
     register,
@@ -30,39 +32,45 @@ const LoginForm: React.FC<LoginFormProps> = ({ currentUser }) => {
     },
   });
 
-  const router = useRouter();
-
+  // Redirect according to the authenticated user's role
   useEffect(() => {
     if (currentUser) {
-      router.push("/cart");
-      router.refresh();
+      const destination =
+        currentUser.role === "ADMIN" ? "/admin" : "/cart";
+
+      router.replace(destination);
     }
   }, [currentUser, router]);
 
-  const onSubmit: SubmitHandler<FieldValues> = (data) => {
+  const onSubmit: SubmitHandler<FieldValues> = async (data) => {
     setIsLoading(true);
 
-    signIn("credentials", {
-      ...data,
-      redirect: false,
-    }).then((response) => {
-      setIsLoading(false);
+    try {
+      const response = await signIn("credentials", {
+        ...data,
+        redirect: false,
+      });
 
       if (response?.ok) {
-        router.push("/cart");
-        router.refresh();
         toast.success("Connexion réussie");
-      }
-      if (response?.error) {
+
+        // Refresh server components to retrieve the authenticated user
+        router.refresh();
+      } else {
         toast.error("E-mail ou mot de passe invalide");
       }
-    });
+    } catch (error) {
+      console.error("Login error:", error);
+      toast.error("Une erreur est survenue lors de la connexion");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (currentUser) {
     return (
       <p className="text-center text-sm text-[#52525B]">
-        Connecté, redirection en cours...
+        Redirection vers votre espace...
       </p>
     );
   }
@@ -70,15 +78,18 @@ const LoginForm: React.FC<LoginFormProps> = ({ currentUser }) => {
   return (
     <>
       <Heading title="Se connecter à WeShop" />
+
       <Button
         outline
         label="Continuer avec Google"
         icon={AiOutlineGoogle}
         onClick={() => {
-          signIn("google", { callbackUrl: "/cart" });
+          signIn("google", { callbackUrl: "/login" });
         }}
       />
+
       <hr className="h-px w-full bg-[#E5E7EB]" />
+
       <Input
         id="email"
         label="Adresse e-mail"
@@ -87,6 +98,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ currentUser }) => {
         errors={errors}
         required
       />
+
       <Input
         id="password"
         label="Mot de passe"
@@ -96,11 +108,13 @@ const LoginForm: React.FC<LoginFormProps> = ({ currentUser }) => {
         required
         type="password"
       />
+
       <Button
         label={isLoading ? "Connexion..." : "Se connecter"}
         disabled={isLoading}
         onClick={handleSubmit(onSubmit)}
       />
+
       <p className="text-sm text-[#52525B]">
         Pas encore de compte ?{" "}
         <Link

@@ -1,3 +1,4 @@
+
 import getCurrentUser from "@/actions/getCurrentUser";
 import prisma from "@/libs/prismadb";
 import { NextResponse } from "next/server";
@@ -5,6 +6,7 @@ import { NextResponse } from "next/server";
 export async function POST(request: Request) {
   try {
     const currentUser = await getCurrentUser();
+
     if (!currentUser) {
       return NextResponse.json(
         { error: "Veuillez vous connecter pour publier un avis." },
@@ -35,10 +37,12 @@ export async function POST(request: Request) {
       );
     }
 
+    // Vérifier que le produit existe.
     const product = await prisma.product.findUnique({
       where: { id: productId },
       select: { id: true },
     });
+
     if (!product) {
       return NextResponse.json(
         { error: "Produit introuvable." },
@@ -46,10 +50,42 @@ export async function POST(request: Request) {
       );
     }
 
+    // Vérifier que le client possède une commande payée et livrée
+    // contenant ce produit.
+    const deliveredOrders = await prisma.order.findMany({
+      where: {
+        userId: currentUser.id,
+        status: "complete",
+        deliveryStatus: "delivered",
+      },
+      select: {
+        products: true,
+      },
+    });
+
+    const hasReceivedProduct = deliveredOrders.some((order) =>
+      order.products.some((item) => item.id === productId)
+    );
+
+    if (!hasReceivedProduct) {
+      return NextResponse.json(
+        {
+          error:
+            "Vous pourrez publier un avis uniquement après la livraison de ce produit.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // Empêcher plusieurs avis du même client pour le même produit.
     const existingReview = await prisma.review.findFirst({
-      where: { productId, userId: currentUser.id },
+      where: {
+        productId,
+        userId: currentUser.id,
+      },
       select: { id: true },
     });
+
     if (existingReview) {
       return NextResponse.json(
         { error: "Vous avez déjà publié un avis pour ce produit." },
@@ -57,6 +93,7 @@ export async function POST(request: Request) {
       );
     }
 
+    // Enregistrer l'avis.
     const review = await prisma.review.create({
       data: {
         comment,
@@ -66,7 +103,11 @@ export async function POST(request: Request) {
       },
       include: {
         user: {
-          select: { id: true, name: true, image: true },
+          select: {
+            id: true,
+            name: true,
+            image: true,
+          },
         },
       },
     });
@@ -74,6 +115,7 @@ export async function POST(request: Request) {
     return NextResponse.json(review, { status: 201 });
   } catch (error) {
     console.error("Unable to submit product review:", error);
+
     return NextResponse.json(
       { error: "Impossible d'enregistrer votre avis pour le moment." },
       { status: 500 }
